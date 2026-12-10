@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>MULTIVIEW / MONITOR · by 멸콩마루</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230B0E11'/%3E%3Crect%20x='10'%20y='12'%20width='20'%20height='16'%20rx='3'%20fill='%233ED598'/%3E%3Crect%20x='34'%20y='12'%20width='20'%20height='16'%20rx='3'%20fill='%23F5A623'/%3E%3Crect%20x='10'%20y='32'%20width='20'%20height='16'%20rx='3'%20fill='%234F8CFF'/%3E%3Crect%20x='34'%20y='32'%20width='20'%20height='16'%20rx='3'%20fill='%23B48CFF'/%3E%3Crect%20x='14'%20y='52'%20width='36'%20height='3'%20rx='1.5'%20fill='%237A8391'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* ===== 테마 (설정 탭 맨 위에서 선택) ===== */
+  :root, :root[data-theme="midnight"]{
+    --bg:#0B0E11; --panel:#14181D; --panel2:#1A1F26; --card:#12161B;
+    --line:#232830; --line2:#343B45; --text:#D7DCE1; --muted:#7A8391; --muted2:#565d66;
+    --signal:#3ED598; --onAccent:#06110C; --spike:#F5A623; --danger:#E5484D;
+    --toggleOff:#2A3038; --knob:#8b95a1; --kw:#c4b5fd; --kwLine:#a78bfa; --chL:62%;
+    --shadow:0 6px 18px -10px rgba(0,0,0,.7);
+  }
+  :root[data-theme="black"]{
+    --bg:#000000; --panel:#0A0A0A; --panel2:#151515; --card:#0D0D0D;
+    --line:#1F1F1F; --line2:#333333; --text:#ECECEC; --muted:#8A8A8A; --muted2:#5A5A5A;
+    --signal:#22D3EE; --onAccent:#00191D; --spike:#FBBF24; --danger:#EF4444;
+    --toggleOff:#262626; --knob:#8A8A8A; --kw:#c4b5fd; --kwLine:#a78bfa; --chL:62%;
+    --shadow:0 6px 18px -10px rgba(0,0,0,.9);
+  }
+  :root[data-theme="blue"]{
+    --bg:#0B1220; --panel:#111A2E; --panel2:#18243F; --card:#0F1729;
+    --line:#22304D; --line2:#34476E; --text:#DBE4F3; --muted:#7F8FAE; --muted2:#56658A;
+    --signal:#4F8CFF; --onAccent:#FFFFFF; --spike:#FFB547; --danger:#FF5C6C;
+    --toggleOff:#22304D; --knob:#8091B5; --kw:#c4b5fd; --kwLine:#a78bfa; --chL:64%;
+    --shadow:0 6px 18px -10px rgba(0,0,10,.8);
+  }
+  :root[data-theme="purple"]{
+    --bg:#120D1A; --panel:#1A1324; --panel2:#241A33; --card:#171020;
+    --line:#2F2441; --line2:#46365F; --text:#E9E0FA; --muted:#9B8DB5; --muted2:#6C5F86;
+    --signal:#B48CFF; --onAccent:#1A0D2E; --spike:#FFB86B; --danger:#FF6B8B;
+    --toggleOff:#2F2441; --knob:#9B8DB5; --kw:#F9A8D4; --kwLine:#F472B6; --chL:66%;
+    --shadow:0 6px 18px -10px rgba(8,0,20,.8);
+  }
+  :root[data-theme="light"]{
+    --bg:#EEF1F5; --panel:#FFFFFF; --panel2:#F3F5F8; --card:#FFFFFF;
+    --line:#DDE2EA; --line2:#C3CBD6; --text:#1E2530; --muted:#6B7685; --muted2:#9AA4B2;
+    --signal:#12A36B; --onAccent:#FFFFFF; --spike:#D9822B; --danger:#D93B42;
+    --toggleOff:#CFD6DF; --knob:#FFFFFF; --kw:#7C3AED; --kwLine:#8B5CF6; --chL:40%;
+    --shadow:0 6px 16px -10px rgba(30,40,60,.35);
+  }
+  *{box-sizing:border-box;}
+  /* ---- 전체 다듬기 ---- */
+  *{scrollbar-width:thin; scrollbar-color:var(--line2) transparent;}
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line2); border-radius:8px; border:2px solid transparent; background-clip:padding-box;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  body{-webkit-font-smoothing:antialiased; transition:background .2s ease;}
+  button, .toggle, .tile, .info, .preset, input, select{transition:border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;}
+  input[type=text]:focus, input[type=password]:focus, select:focus{box-shadow:0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent);}
+  .info{box-shadow:var(--shadow);}
+  .tile{box-shadow:var(--shadow);}
+  #tabBar{background:var(--panel);}
+  .tabBtn{position:relative;}
+  .tabBtn.active{background:color-mix(in srgb, var(--signal) 7%, transparent);}
+
+  /* ---- 설정 탭: 분류는 카드로, 항목마다 얇은 줄 ---- */
+  :is(#tabSettings,#tabClip){background:var(--bg); padding:10px 10px 4px; gap:10px;}
+  :is(#tabSettings,#tabClip) .sec{background:var(--card); border:1px solid var(--line) !important; border-radius:12px;
+    padding:4px 14px 6px; box-shadow:var(--shadow); flex-shrink:0;}
+  :is(#tabSettings,#tabClip) .sec > h3{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 -14px 2px; padding:11px 14px 10px;
+    font-size:12.5px; letter-spacing:.04em; color:var(--text); text-transform:none;
+    border-bottom:2px solid var(--line); }
+  :is(#tabSettings,#tabClip) .sec > h3::before{content:''; width:4px; height:14px; border-radius:2px; background:var(--signal); flex-shrink:0;}
+  :is(#tabSettings,#tabClip) .sec > h3 .small{font-weight:500; letter-spacing:0;}
+  :is(#tabSettings,#tabClip) .sec > :not(h3){margin:0; padding:10px 0; border-top:1px solid var(--line);}
+  :is(#tabSettings,#tabClip) .sec > h3 + *{border-top:none;}
+  :is(#tabSettings,#tabClip) .sec > .small{font-size:11px; line-height:1.55;}
+  :is(#tabSettings,#tabClip) .sec > .presetlist{padding:8px 0;}
+  :is(#tabSettings,#tabClip) .sec > .presetlist:empty{display:none;}
+  :is(#tabSettings,#tabClip) .row label{line-height:1.45;}
+  :is(#tabSettings,#tabClip) .row label .small{display:inline-block; margin-top:2px;}
+  /* 테마 고르기 */
+  .themeGrid{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px;}
+  html.is-phone .themeGrid{grid-template-columns:repeat(3, minmax(0,1fr));}
+  .themeBtn{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 4px 7px; border-radius:10px; background:var(--panel2); font-size:11.5px; color:var(--text);}
+  .themeBtn .sw{width:100%; height:30px; border-radius:7px; border:1px solid rgba(128,128,128,.35); position:relative; overflow:hidden;}
+  .themeBtn .sw i{position:absolute; right:6px; bottom:6px; width:12px; height:12px; border-radius:50%;}
+  .themeBtn.active{border-color:var(--signal); box-shadow:0 0 0 2px color-mix(in srgb, var(--signal) 35%, transparent);}
+  html{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Segoe UI",Pretendard,"Noto Sans KR",sans-serif;
+    height:100vh; height:100dvh; overflow:hidden;
+  }
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;}
+  #app{display:flex; flex-direction:column; height:100vh; height:100dvh;}
+  #stage{padding:14px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; flex:1; min-height:0; display:flex; flex-direction:column; gap:10px;}
+  #topbar{display:flex; align-items:center; gap:10px; padding:2px 4px 6px; flex-wrap:wrap;}
+  #topbar .brand{font-weight:700; letter-spacing:.06em; font-size:13px; color:var(--muted);}
+  #topbar .brand b{color:var(--text);}
+  #topbar .brand .by{font-weight:600; font-size:10.5px; letter-spacing:.02em; color:var(--signal); margin-left:4px; white-space:nowrap;}
+  html.is-phone #topbar .brand{line-height:1.15;}
+  html.is-phone #topbar .brand .by{display:block; margin:1px 0 0; font-size:9.5px;}
+  #topbar .addbox{display:flex; gap:6px; margin-left:auto; flex:1 1 auto; min-width:0;}
+  #broadcastModeBtn{
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+    border-radius:20px; padding:6px 12px; font-size:11.5px; font-weight:600; cursor:pointer;
+  }
+  #broadcastModeBtn.on{ background:var(--danger); border-color:var(--danger); color:#fff; }
+  #refreshVideosBtn{
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:20px; padding:6px 12px; font-size:11.5px; font-weight:600; cursor:pointer;
+  }
+  #unmuteAllBtn{background:color-mix(in srgb, var(--danger) 14%, transparent); color:var(--danger); border:1px solid color-mix(in srgb, var(--danger) 50%, transparent); border-radius:20px; padding:6px 12px; font-size:11.5px; font-weight:600;}
+  #refreshVideosBtn:active{ border-color:var(--signal); color:var(--signal); }
+  #checkAllBtn{
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:20px; padding:6px 12px; font-size:11.5px; font-weight:600; cursor:pointer;
+  }
+  #checkAllBtn:active{ border-color:var(--signal); color:var(--signal); }
+  /* 새로고침 옆 빠른 설정 (설정탭과 같은 값) */
+  .qbtn{background:var(--panel2); border:1px solid var(--line); color:var(--muted); border-radius:20px; padding:6px 11px; font-size:11.5px; font-weight:600; cursor:pointer;}
+  .qbtn.on{color:var(--signal); border-color:var(--signal); background:color-mix(in srgb, var(--signal) 12%, transparent);}
+  .qctl{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; color:var(--muted); white-space:nowrap;}
+  .qctl select{padding:4px 4px; font-size:11.5px;}
+  html[data-theme="trade"] .qbtn{border-radius:5px; padding:6px 10px;}
+  html.is-phone #topbar{gap:6px 6px;}
+  html.is-phone .qbtn{padding:6px 9px;}
+  html.is-phone .qctl{gap:3px;}
+  html.is-phone .qctl select{padding:4px 2px;}
+  /* 자동 크기: 정보칸 한 줄 유지 / 작아지면 그래프·영상제목·두번째 줄 숨김 */
+  #grid.fit .info .statusbar .srow{flex-wrap:nowrap; overflow:hidden; white-space:nowrap;}
+  #grid.fit.tiny .info .pulse, #grid.fit.tiny .info .videoline, #grid.fit.tiny .info .statusbar .srow + .srow{display:none;}
+  #grid.fit.tiny .info .infohead{margin-bottom:2px;}
+  /* 정보칸 아이콘 버튼 (SVG — 어느 폰에서나 보임) */
+  .info .ibtn{cursor:pointer; opacity:.55; padding:1px 2px; flex-shrink:0; display:inline-flex; align-items:center; color:var(--text);}
+  .info .ibtn svg{width:14px; height:14px; display:block;}
+  .info .ibtn:hover{opacity:1;}
+  .info .ibtn.on{opacity:1; color:var(--spike);}
+  .info .ibtn.peekBtn.off{opacity:.35;}
+  .info .titles{touch-action:none; -webkit-user-select:none; user-select:none;}  /* 길게 눌러 순서 이동 */
+  .cell.dragging{opacity:.45;}
+  .cell.dropTarget .tile{outline:2px dashed var(--signal); outline-offset:2px;}
+  /* 키워드/사용자 감지 반짝임 */
+  .tile.kwhit{border-color:var(--kwLine); animation:kwflash .7s ease-in-out 5;}
+  @keyframes kwflash{50%{box-shadow:0 0 0 2px var(--kwLine), 0 0 24px -2px var(--kwLine);}}
+  /* 확대 화면 채팅 미리보기 */
+  .chatPeek{position:absolute; left:0; right:0; bottom:0; z-index:3; pointer-events:none; display:none;
+    padding:18px 44px 8px 10px; font-size:var(--peekFont,12px); line-height:1.4; color:#fff;
+    background:transparent;   /* 아래 검은 배경 없음 — 글자 그림자만 */
+    text-shadow:0 0 2px #000, 0 0 2px #000, 1px 1px 3px rgba(0,0,0,.9);}   /* 글자 테두리 그림자 → 밝은 영상 위에서도 잘 보임 */
+  .cell.enlarged .chatPeek.on{display:block;}
+  /* 채팅만 보기: 영상은 흐리게(알아볼 정도만), 채팅은 화면 전체에 */
+  .tile.chatOnly .vwrap{filter:blur(var(--blur,8px)) brightness(.45) saturate(.6); transform:scale(1.08); pointer-events:none;}
+  input[type=range]{accent-color:var(--signal); width:120px;}
+  .tile.chatOnly .chatPeek{display:flex; flex-direction:column; justify-content:flex-end; top:0;
+    padding:6px 42px 8px 8px; font-size:var(--chatOnlyFont,12px); background:transparent;}
+  .tile.chatOnly .chatPeek > div{flex-shrink:0;}   /* 줄이 많아도 줄이 찌그러져 안 보이는 일 없게 (넘치는 옛 채팅은 위로 잘림) */
+  #grid.noblur .tile.chatOnly .vwrap{filter:none; transform:none;}   /* 블러 0 = 영상 그대로 */
+  #grid.noblur .tile.chatOnly .chatPeek{background:transparent;}
+  .tile.chatOnly .chatPeek .wait{color:#aab3bd; font-size:11px;}
+  .chatPeek div{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .chatPeek .a{color:#9fc2e7; font-weight:600; margin-right:5px;}
+  .chatPeek .hit{color:#d8c8ff;}
+  /* 높이 조절 손잡이 */
+  .dragHandle{flex-shrink:0; height:16px; display:flex; align-items:center; justify-content:center; cursor:row-resize; touch-action:none; background:var(--panel); border-top:1px solid var(--line);}
+  .dragHandle::before{content:''; width:46px; height:4px; border-radius:2px; background:var(--line2);}
+  .dragHandle.active::before, .dragHandle:hover::before{background:var(--signal);}
+  input[type=text], input[type=password]{
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:6px; padding:7px 10px; font-size:12.5px; outline:none;
+  }
+  input[type=text]:focus, input[type=password]:focus{border-color:var(--signal);}
+  button{
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:6px; padding:7px 11px; font-size:12.5px; cursor:pointer;
+  }
+  button:hover{border-color:var(--line2);}
+  button:disabled{opacity:.5; cursor:default;}
+  button.primary{background:var(--signal); color:var(--onAccent); border-color:var(--signal); font-weight:600;}
+  button.primary:hover{filter:brightness(1.08);}
+  button.warn{background:var(--spike); color:#241a02; border-color:var(--spike); font-weight:600;}
+  button.ghost{background:transparent;}
+  #grid{
+    display:grid; gap:10px; flex:1;
+    grid-template-columns:repeat(var(--cols,2), minmax(0,1fr));
+    align-content:start;
+  }
+  .cell{
+    display:flex; flex-direction:column; gap:6px;
+    transition:grid-column .3s ease, grid-row .3s ease;
+  }
+  .cell.enlarged{ grid-column:span 2; grid-row:span 2; }
+  #grid.cols1 .cell.enlarged{ grid-column:span 1; grid-row:span 1; }  /* 1열일 땐 이미 가로 꽉 참 */
+  .tile{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    overflow:hidden; position:relative; aspect-ratio:16/9; cursor:pointer;
+    transition:box-shadow .25s ease, border-color .25s ease;
+  }
+  .tile.hot{ border-color:var(--spike); box-shadow:0 0 0 1px var(--spike), 0 0 18px -4px var(--spike); }
+  .tile iframe{width:100%; height:100%; border:0; display:block; pointer-events:none;}
+  .cell.enlarged .tile iframe{pointer-events:auto;}
+  .tile .playOverlay{
+    position:absolute; inset:0; z-index:1;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.25);
+    font-size:32px; color:rgba(255,255,255,.85); text-shadow:0 2px 6px rgba(0,0,0,.6);
+  }
+  .tile .shrinkBtn{
+    position:absolute; left:6px; top:6px; z-index:5;
+    width:30px; height:30px; border-radius:50%; display:none;
+    background:rgba(0,0,0,.65); border:1px solid var(--line);
+    align-items:center; justify-content:center; font-size:13px; color:var(--text); cursor:pointer;
+  }
+  .cell.enlarged .tile .shrinkBtn{display:flex;}
+  .cell.enlarged .tile .shrinkBtn:active{background:var(--signal); color:var(--onAccent);}
+  .tile .ytlink{
+    position:absolute; right:6px; bottom:6px; z-index:4;
+    width:30px; height:30px; border-radius:50%;
+    background:rgba(0,0,0,.65); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; text-decoration:none; color:var(--text);
+  }
+  .tile .ytlink:active{background:var(--signal); color:var(--onAccent);}
+  /* 영상 위에 뜨는 버튼은 테마와 상관없이 흰색 */
+  .tile .ytlink, .tile .shrinkBtn{color:#fff; border-color:rgba(255,255,255,.18);}
+  .info{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:7px 8px; font-size:10.5px; position:relative;
+  }
+  .info .infohead{display:flex; align-items:flex-start; gap:6px; margin-bottom:5px;}
+  .info .titles{flex:1; min-width:0;}
+  .info .channelline{font-weight:700; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .info .videoline{font-weight:400; font-size:10.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px;}
+  .info .close{cursor:pointer; opacity:.6; padding:0 3px; flex-shrink:0;}
+  /* 버튼 묶음 — PC: 이름 오른쪽에 한 줄로 */
+  .info .ibtns{display:inline-flex; align-items:center; gap:2px; flex-shrink:0;}
+  /* 폰(안드로이드 앱): 1줄 = 채널명 @아이디 | 제목, 2줄 = 버튼들 */
+  html.is-phone .info .infohead{flex-wrap:wrap; row-gap:5px;}
+  html.is-phone .info .titles{flex:1 1 100%; display:flex; align-items:baseline; gap:6px; min-width:0;}
+  html.is-phone .info .channelline{flex:0 1 auto; min-width:0; max-width:62%;}
+  html.is-phone .info .videoline{flex:1 1 0; min-width:0; margin-top:0;}
+  html.is-phone .info .videoline::before{content:'|'; color:var(--line2); margin-right:6px;}
+  html.is-phone .info .ibtns{flex:1 1 100%; width:100%; min-width:0; justify-content:space-between; gap:0; padding:2px 0 0; border-top:1px solid var(--line); overflow:hidden;}
+  /* 칸이 좁아도 카드 밖으로 안 나가게: 버튼이 칸 폭을 나눠 쓰고, 좁으면 같이 줄어듦 */
+  html.is-phone .info .ibtns .ibtn, html.is-phone .info .ibtns .close{flex:1 1 0; min-width:0; display:flex; justify-content:center; align-items:center; padding:5px 0; line-height:1;}
+  html.is-phone .info .ibtns .ibtn svg{width:16px; height:16px;}
+  html.is-phone .info .ibtns .close{font-size:14px;}
+  .tile .shrinkBtn svg{width:15px; height:15px; display:block;}
+  .info .close:hover{opacity:1; color:var(--danger);}
+  .info .pulse{
+    display:flex; align-items:flex-end; gap:2px; height:20px; cursor:pointer; margin-bottom:5px;
+  }
+  .info .pulse i{flex:1; background:var(--muted); border-radius:1px 1px 0 0; opacity:.6; min-height:1px;}
+  .info .statusbar{ display:flex; flex-direction:column; gap:3px; line-height:1.4; }
+  .info .statusbar .srow{display:flex; flex-wrap:wrap; gap:5px 9px; row-gap:2px;}
+  .info .statusbar .srow span{flex-shrink:0;}
+  .info .statusbar .hotflag{color:var(--spike); font-weight:700;}
+  .info .pulseTip{
+    position:absolute; left:50%; transform:translateX(-50%); top:-4px; z-index:5;
+    background:var(--panel2); border:1px solid var(--line); border-radius:5px;
+    padding:3px 8px; font-size:10.5px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .15s ease;
+  }
+  .info .pulseTip.show{opacity:1;}
+  .tile.empty{display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; cursor:pointer; border-style:dashed;}
+
+  #bottomPanel{
+    background:var(--panel); border-top:1px solid var(--line);
+    display:flex; flex-direction:column; flex-shrink:0;
+    height:46vh;
+  }
+  #bottomPanel.collapsed{ height:auto; }
+  #tabBar{ display:flex; align-items:stretch; border-bottom:1px solid var(--line); flex-shrink:0; }
+  .tabBtn{
+    flex:1; background:transparent; border:none; border-radius:0;
+    padding:11px 6px; font-size:12.5px; color:var(--muted); font-weight:600;
+    border-bottom:2px solid transparent;
+  }
+  .tabBtn.active{ color:var(--text); border-bottom-color:var(--signal); }
+  /* ---- 채팅 탭 ---- */
+  .tabBtn .badge{display:inline-block; min-width:16px; padding:0 4px; margin-left:3px; border-radius:8px; background:var(--danger); color:#fff; font-size:10px; line-height:16px; vertical-align:1px;}
+  .tabBtn .badge:empty{display:none;}
+  #tabChat .chatTop{display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); flex-shrink:0; flex-wrap:wrap;}
+  #tabChat .chatTop .lbl{font-size:12px;}
+  #tabChat .chatTop .small{margin-left:auto;}
+  #termBox{flex-shrink:0; height:96px; max-height:none; overflow:auto; padding:8px 14px; gap:5px;}
+  #termBox .empty{font-size:11.5px; color:var(--muted);}
+  .term .tType{flex:0 0 auto; font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-right:2px;}
+  .term .tText{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600;}
+  .term .tCnt{flex:0 0 auto; font-size:10.5px; color:var(--muted);}
+  .term label.bell{flex:0 0 auto; display:flex; align-items:center; gap:3px; font-size:11px; color:var(--muted); cursor:pointer;}
+  .term label.bell input{accent-color:var(--signal); margin:0;}
+  #chatFeed{flex:1; min-height:60px; overflow:auto; padding:8px 14px; display:flex; flex-direction:column; gap:6px;}
+  #chatFeed .feedEmpty{margin:auto 0 0; font-size:11.5px; color:var(--muted); text-align:center; padding:10px;}
+  #chatFeed .fItem{flex-shrink:0; background:var(--panel2); border:1px solid var(--line); border-left:3px solid var(--c); border-radius:6px; padding:5px 8px; font-size:12.5px;}
+  #chatFeed .fHead{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); min-width:0;}
+  #chatFeed .fCh{color:var(--c); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:45%;}
+  #chatFeed .fUser{color:var(--text); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  #chatFeed .fTerm{margin-left:auto; flex-shrink:0; font-size:10px; border:1px solid var(--line); border-radius:4px; padding:0 4px;}
+  #chatFeed .fGo{flex-shrink:0; color:var(--muted); text-decoration:none; padding:0 2px;}
+  #chatFeed .fMsg{margin-top:2px; line-height:1.45; word-break:break-all;}
+  #chatFeed mark{background:color-mix(in srgb, var(--kwLine) 40%, transparent); color:var(--text); border-radius:2px; padding:0 1px;}
+  #tabChat .chatForm{display:flex; gap:6px; padding:8px 14px; border-top:1px solid var(--line); flex-shrink:0;}
+  #tabChat .chatForm input{flex:1; min-width:0;}
+  #tabClip{overflow:auto;}
+  .clipForm{display:flex; gap:6px; flex-wrap:wrap;}
+  .clipForm input[type=text]{flex:1; min-width:180px;}
+  .clipForm input[type=checkbox]{flex:none; min-width:0; width:auto;}
+  #clipRules{max-height:none; height:140px; min-height:50px; overflow:auto;}
+  #tabClip .sec > #clipRulesHandle{padding:0; border-top:none; background:transparent; margin:0 -14px -6px; height:18px;}
+  /* 등록 목록 아래 끌기 막대 (공통) */
+  :is(#tabSettings,#tabClip,#tabChat) .listHandle{padding:0 !important; border-top:none !important; background:transparent; margin:0 -14px -4px; height:16px; flex-shrink:0;}
+  .presetlist.sized{max-height:none !important; overflow:auto;}
+  #clipRecent{max-height:none;}
+  #collapseBtn{ width:38px; flex-shrink:0; background:transparent; border:none; color:var(--muted); border-radius:0; font-size:14px;}
+  #bottomPanel.collapsed{ height:auto !important; }
+  #bottomPanel.collapsed #panelBody{ display:none; }
+  #panelBody{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; min-height:0; }
+  #bottomPanel.collapsed #panelBody{ display:none; }
+  .tabPane{ display:none; flex-direction:column; height:100%; }
+  .tabPane.active{ display:flex; }
+  .sec{padding:12px 14px; border-bottom:1px solid var(--line);}
+  .sec h3{margin:0 0 8px; font-size:11px; letter-spacing:.08em; color:var(--muted); font-weight:700; text-transform:uppercase;}
+  .row{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .row label{font-size:12px; flex:1; color:var(--text);}
+  .toggle{position:relative; width:36px; height:20px; background:var(--toggleOff); border-radius:20px; cursor:pointer; flex-shrink:0; transition:background .2s;}
+  .toggle::after{content:''; position:absolute; width:16px; height:16px; background:var(--knob); border-radius:50%; box-shadow:0 1px 2px rgba(0,0,0,.3); top:2px; left:2px; transition:.2s;}
+  .toggle.on{background:var(--signal);}
+  .toggle.on::after{left:18px; background:var(--onAccent);}
+  .presetlist{display:flex; flex-direction:column; gap:5px; max-height:120px; overflow:auto;}
+  #subList{ flex:1; min-height:0; max-height:none; }
+  .preset{
+    display:flex; align-items:center; gap:6px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:5px; padding:5px 7px; font-size:12px;
+  }
+  .preset span{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .preset button{padding:2px 6px; font-size:11px;}
+  #log{height:180px; flex-shrink:0; overflow:auto; padding:10px 14px; font-size:11.5px; display:flex; flex-direction:column-reverse; gap:4px;}
+  #tabLog #log{height:auto; flex:1 1 auto; min-height:0;}
+  #log .entry a{color:inherit; text-decoration:underline dotted; text-underline-offset:2px;}
+  #log .entry.kw{color:var(--kw); border-left-color:var(--kwLine);}
+  #log .entry{color:var(--muted); border-left:2px solid var(--line); padding-left:7px;}
+  #log .entry.spike{color:var(--spike); border-left-color:var(--spike);}
+  #log .entry .t{color:var(--muted2); margin-right:5px;}
+  .small{font-size:11px; color:var(--muted);}
+  select{background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:6px; padding:6px 8px; font-size:12px;}
+  #keyStatus{font-size:11px; margin-top:4px;}
+  #keyStatus.ok{color:var(--signal);}
+  #keyStatus.err{color:var(--danger);}
+  .keyrow{display:flex; gap:6px;}
+  .keyrow input{flex:1; min-width:0;}
+  #toggleKeyBtn{flex-shrink:0; padding:7px 10px;}
+
+  /* ================= 트레이딩 테마 =================
+     어두운 남색 바탕 / 노란 강조(탭·고정) / 버튼은 "옅은 색 바탕 + 같은 색 테두리·글씨" 칩 모양 */
+  :root[data-theme="trade"]{
+    --bg:#0B0E13; --panel:#11151C; --panel2:#171C25; --card:#10141A;
+    --line:#1E2430; --line2:#2C3442; --text:#E6EAF0; --muted:#7D8796; --muted2:#4F5866;
+    --signal:#F0B90B; --onAccent:#1A1400; --spike:#F0B90B; --danger:#F6465D; --good:#0ECB81; --info:#3B82F6;
+    --toggleOff:#232A35; --knob:#7D8796; --kw:#c4b5fd; --kwLine:#a78bfa; --chL:62%;
+    --shadow:none;
+  }
+  html[data-theme="trade"] body{font-variant-numeric:tabular-nums;}
+  html[data-theme="trade"] .mono, html[data-theme="trade"] .info .statusbar{letter-spacing:.01em;}
+  /* 버튼 공통: 각진 작은 칩 */
+  html[data-theme="trade"] button{border-radius:5px; font-weight:600; background:#151A22; border-color:var(--line2);}
+  html[data-theme="trade"] button:hover{border-color:#3A4352; background:#1A202A;}
+  html[data-theme="trade"] button.primary{background:color-mix(in srgb, var(--good) 15%, transparent); color:var(--good); border-color:color-mix(in srgb, var(--good) 55%, transparent);}
+  html[data-theme="trade"] button.primary:hover{background:color-mix(in srgb, var(--good) 24%, transparent); filter:none;}
+  /* 상단 버튼 3개 */
+  html[data-theme="trade"] #broadcastModeBtn, html[data-theme="trade"] #checkAllBtn, html[data-theme="trade"] #refreshVideosBtn{border-radius:5px; padding:6px 11px;}
+  html[data-theme="trade"] #broadcastModeBtn{background:color-mix(in srgb, var(--danger) 12%, transparent); color:var(--danger); border-color:color-mix(in srgb, var(--danger) 50%, transparent);}
+  html[data-theme="trade"] #broadcastModeBtn.on{background:var(--danger); color:#fff; border-color:var(--danger);}
+  html[data-theme="trade"] #checkAllBtn{background:color-mix(in srgb, var(--signal) 12%, transparent); color:var(--signal); border-color:color-mix(in srgb, var(--signal) 50%, transparent);}
+  html[data-theme="trade"] #refreshVideosBtn{background:#151A22; color:var(--text);}
+  html[data-theme="trade"] #topbar .brand .by{color:var(--signal);}
+  /* 입력칸 */
+  html[data-theme="trade"] input[type=text], html[data-theme="trade"] input[type=password], html[data-theme="trade"] select{border-radius:5px; background:#0F131A;}
+  /* 탭: 고른 탭은 노란 글씨 + 노란 밑줄, 숫자 배지는 노란 칩 */
+  html[data-theme="trade"] .tabBtn, html[data-theme="trade"] #collapseBtn{background:transparent; border:none; border-bottom:2px solid transparent; border-radius:0;}
+  html[data-theme="trade"] #collapseBtn{border-bottom:none;}
+  html[data-theme="trade"] .tabBtn:hover{color:var(--text);}
+  html[data-theme="trade"] .tabBtn.active{color:var(--signal); border-bottom-color:var(--signal); background:transparent;}
+  html[data-theme="trade"] .tabBtn .badge{background:color-mix(in srgb, var(--signal) 22%, transparent); color:var(--signal); border-radius:4px;}
+  /* 화면 카드 */
+  html[data-theme="trade"] .tile, html[data-theme="trade"] .info{border-radius:6px;}
+  html[data-theme="trade"] .info{background:var(--panel);}
+  /* 각 화면 버튼: 테두리 있는 작은 칩, 켜진 건 색 칩 */
+  html[data-theme="trade"] .info .ibtn, html[data-theme="trade"] .info .close{border:1px solid var(--line2); border-radius:4px; background:#151A22; opacity:1; color:var(--muted); padding:3px 4px; margin-left:3px;}
+  html[data-theme="trade"] .info .ibtn:hover{color:var(--text); border-color:#3A4352;}
+  html[data-theme="trade"] .info .ibtn.on{color:var(--signal); border-color:color-mix(in srgb, var(--signal) 55%, transparent); background:color-mix(in srgb, var(--signal) 13%, transparent);}
+  html[data-theme="trade"] .info .soundBtn.on{color:var(--good); border-color:color-mix(in srgb, var(--good) 55%, transparent); background:color-mix(in srgb, var(--good) 13%, transparent);}
+  html[data-theme="trade"] .info .ibtn.peekBtn.off{opacity:.55;}
+  html[data-theme="trade"] .info .close{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 50%, transparent); background:color-mix(in srgb, var(--danger) 10%, transparent); line-height:1.1;}
+  html[data-theme="trade"].is-phone .info .ibtns{gap:4px; border-top-color:var(--line);}
+  html[data-theme="trade"].is-phone .info .ibtns .ibtn, html[data-theme="trade"].is-phone .info .ibtns .close{margin:3px 0 0; padding:4px 0;}
+  /* 목록 줄(채널상태·검색어 등)의 작은 버튼 */
+  html[data-theme="trade"] .preset{border-radius:5px; background:#141922;}
+  html[data-theme="trade"] .preset button{border-radius:4px; font-size:11px;}
+  html[data-theme="trade"] .preset .delSub, html[data-theme="trade"] .term button, html[data-theme="trade"] .preset .delP, html[data-theme="trade"] .preset .delTerm{color:var(--danger); border-color:color-mix(in srgb, var(--danger) 45%, transparent); background:color-mix(in srgb, var(--danger) 10%, transparent);}
+  html[data-theme="trade"] .preset .loadP{color:var(--good); border-color:color-mix(in srgb, var(--good) 45%, transparent); background:color-mix(in srgb, var(--good) 10%, transparent);}
+  html[data-theme="trade"] .term .tType{border-radius:4px; color:var(--signal); border-color:color-mix(in srgb, var(--signal) 45%, transparent); background:color-mix(in srgb, var(--signal) 10%, transparent);}
+  /* 스위치 켜짐 = 초록 */
+  html[data-theme="trade"] .toggle.on{background:var(--good);}
+  html[data-theme="trade"] .toggle.on::after{background:#04140C;}
+  /* 채팅 탭 결과 */
+  html[data-theme="trade"] #chatFeed .fItem{border-radius:5px; background:#131820;}
+  html[data-theme="trade"] #chatFeed .fTerm{color:var(--signal); border-color:color-mix(in srgb, var(--signal) 45%, transparent); background:color-mix(in srgb, var(--signal) 10%, transparent);}
+  /* 설정 카드 */
+  html[data-theme="trade"] :is(#tabSettings,#tabClip) .sec{border-radius:8px;}
+  html[data-theme="trade"] :is(#tabSettings,#tabClip) .sec > h3{font-size:12px; letter-spacing:.06em; color:var(--muted);}
+  html[data-theme="trade"] .themeBtn{border-radius:6px;}
+  /* 로그 */
+  html[data-theme="trade"] #log .entry{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-size:11px;}
+
+  /* ===== 마우스를 올리면 테두리가 은은하게 빛남 (모든 버튼·탭·선택칸·스위치·화면 아이콘) ===== */
+  button, .tabBtn, select, .toggle, .ibtn, .qbtn, .collapseBtn, a.btn, input[type=text], input[type=checkbox], input[type=range]{
+    transition: box-shadow .15s ease, border-color .15s ease, filter .15s ease, opacity .15s ease;
+  }
+  @media (hover: hover){   /* 마우스 있는 PC 에서만 (폰은 터치 후 빛이 남아 있지 않게) */
+  button:not(:disabled):hover, .tabBtn:hover, select:hover, .toggle:hover, .qbtn:hover, a.btn:hover, .collapseBtn:hover{
+    border-color: var(--signal) !important;
+    box-shadow: 0 0 0 1px var(--signal), 0 0 10px color-mix(in srgb, var(--signal) 55%, transparent) !important;
+    filter: brightness(1.12);
+  }
+  input[type=text]:hover, input[type=checkbox]:hover{
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 70%, transparent), 0 0 8px color-mix(in srgb, var(--signal) 35%, transparent) !important;
+  }
+  input[type=range]:hover{ filter: drop-shadow(0 0 4px color-mix(in srgb, var(--signal) 70%, transparent)) !important; }
+  .info .ibtn:hover{
+    opacity: 1 !important; border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--signal), 0 0 8px color-mix(in srgb, var(--signal) 60%, transparent) !important;
+    background: color-mix(in srgb, var(--signal) 14%, transparent);
+  }
+  .tabBtn:hover{ box-shadow: inset 0 0 0 1px var(--signal), 0 0 10px color-mix(in srgb, var(--signal) 45%, transparent) !important; }
+  .preset:hover{ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 45%, transparent) !important; }
+  /* 설정·클립 탭: 칸 제목과 설정 줄도 */
+  .sec h3:hover, .sec > .row:hover, .sec .row:hover{
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 55%, transparent), 0 0 8px color-mix(in srgb, var(--signal) 25%, transparent) !important;
+    border-radius: 6px;
+  }
+  .sec:hover{ border-color: color-mix(in srgb, var(--signal) 45%, var(--line)) !important; }
+  #chatHeader:hover, .chatHead:hover, header:hover h1{ text-shadow: 0 0 8px color-mix(in srgb, var(--signal) 60%, transparent); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="topbar">
+      <div class="brand">MULTIVIEW <b>/ MONITOR</b> <span class="by">by 멸콩마루</span></div>
+      <button id="broadcastModeBtn">🔴 방송모드</button>
+      <button id="checkAllBtn" title="등록된 채널 라이브 여부 전부 확인">📡 전체 확인</button>
+      <button id="refreshVideosBtn" title="영상만 새로고침 (등록 목록은 그대로 유지)">🔄 새로고침</button>
+      <span class="qctl"><label for="qCols">열개수</label><select id="qCols"></select></span>
+      <button class="qbtn" id="qFitW" title="가로 자동 크기">가로</button>
+      <button class="qbtn" id="qFitH" title="세로 자동 크기">세로</button>
+      <span class="qctl"><label for="qMon">오프확인</label><select id="qMon" title="오프라인 채널 확인 주기"></select></span>
+      <button id="unmuteAllBtn" style="display:none" title="유튜브로 열어서 꺼둔 소리를 다시 켜기">🔇 소리 꺼짐 · 켜기</button>
+      <div class="addbox">
+        <select id="addMode" title="추가 방식" style="flex:0 0 auto; max-width:46%;">
+          <option value="sub">채널 자동감지 등록</option>
+          <option value="url">라이브 URL / 영상ID</option>
+        </select>
+        <input type="text" id="addInput" placeholder="채널 URL, @핸들, 채널ID" style="flex:1; min-width:0;">
+        <button class="primary" id="addBtn">추가</button>
+      </div>
+    </div>
+    <div id="grid"></div>
+  </div>
+
+  <div id="bottomPanel">
+    <div class="dragHandle" id="panelHandle" title="끌어서 영상/아래 패널 높이 조절"></div>
+    <div id="tabBar">
+      <button class="tabBtn active" data-tab="live">현재방송</button>
+      <button class="tabBtn" data-tab="chat">채팅<span class="badge" id="chatBadge"></span></button>
+      <button class="tabBtn" data-tab="settings">설정</button>
+      <button class="tabBtn" data-tab="log">로그<span class="badge" id="logBadge"></span></button>
+      <button id="collapseBtn" title="아래 패널 접기/펴기">▾</button>
+    </div>
+    <div id="panelBody">
+      <div class="tabPane active" id="tabLive">
+        <div class="sec" style="flex:1; min-height:0; display:flex; flex-direction:column;">
+          <h3>채널 상태 <span class="small">(🟢라이브 / ⚪오프라인)</span></h3>
+          <div class="presetlist" id="subList"></div>
+        </div>
+      </div>
+
+      <div class="tabPane" id="tabChat">
+        <div class="chatTop">
+          <div class="toggle" id="chatNotifyToggle"></div><span class="lbl">검색 알림 받기</span>
+          <span class="small" id="chatStat"></span>
+          <button class="ghost" id="clearFeedBtn" style="padding:3px 8px; font-size:11px;">결과 지우기</button>
+        </div>
+        <div class="presetlist" id="termBox"></div>
+        <div class="dragHandle" id="termHandle" title="끌어서 검색어 목록 / 결과 높이 조절"></div>
+        <div id="chatFeed"><div class="feedEmpty">아래에 닉네임이나 단어를 추가하면, 모든 방송 채팅에서 찾은 내용이 여기에 쌓여요.</div></div>
+        <div class="chatForm">
+          <select id="termType" title="어디에서 찾을지">
+            <option value="all">닉네임+내용</option>
+            <option value="user">닉네임</option>
+            <option value="msg">내용</option>
+          </select>
+          <input type="text" id="termInput" placeholder="찾을 닉네임 또는 단어 (쉼표로 여러 개: 하나라도 나오면 검색)">
+          <button class="primary" id="termAddBtn">추가</button>
+        </div>
+      </div>
+
+      <div class="tabPane" id="tabSettings">
+        <div class="sec">
+          <h3>🎨 테마</h3>
+          <div class="themeGrid" id="themeGrid"></div>
+        </div>
+
+        <div class="sec">
+          <h3>🖥️ 화면 / 모드</h3>
+          <div class="row">
+            <label>자동 그리드 재배치<br><span class="small">활발한 화면이 자동으로 커짐</span></label>
+            <div class="toggle" id="autoGridToggle"></div>
+          </div>
+          <div class="row" id="autoGridIntervalRow" style="display:none">
+            <label>재배치 확인 주기(초)</label>
+            <input type="text" id="autoGridInterval" value="10" style="width:50px">
+          </div>
+          <div class="row">
+            <label>로테이션 재배치<br><span class="small">일정 간격으로 순서대로 확대</span></label>
+            <div class="toggle" id="rotationToggle"></div>
+          </div>
+          <div class="row" id="rotationIntervalRow" style="display:none">
+            <label>간격(초)</label>
+            <input type="text" id="rotationInterval" value="20" style="width:50px">
+          </div>
+          <div class="row">
+            <label>열 개수</label>
+            <select id="colSelect">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>가로 자동 크기<br><span class="small">창 너비에 맞춰 화면 크기 조절 (끄면 고정 크기, 넘치면 옆으로 스크롤)</span></label>
+            <div class="toggle" id="fitWToggle"></div>
+          </div>
+          <div class="row">
+            <label>세로 자동 크기<br><span class="small">창 높이에 맞춰 화면을 줄여서 아래로 넘치지 않게</span></label>
+            <div class="toggle" id="fitHToggle"></div>
+          </div>
+          <div class="row">
+            <label>채팅 확인 주기(초)</label>
+            <input type="text" id="chatPollInput" value="10" style="width:50px">
+          </div>
+          <div class="small">API 키 없이 유튜브 페이지를 직접 읽어서 할당량 제한이 없어요. 다만 너무 짧게(5초 미만) 하면 유튜브가 잠시 요청을 막을 수 있어요.</div>
+        </div>
+
+        <div class="sec">
+          <h3>👁️ 보기 / 알림</h3>
+          <div class="row">
+            <label>확대 화면 채팅 미리보기<br><span class="small">크게 띄운 화면 아래에 최근 채팅 몇 줄 표시</span></label>
+            <div class="toggle" id="chatPeekToggle"></div>
+          </div>
+          <div class="row">
+            <label>채팅 미리보기 줄 수<br><span class="small">화면마다 끄고 켜기는 각 화면의 노트 버튼으로</span></label>
+            <select id="peekLinesSelect">
+              <option value="2">2줄</option>
+              <option value="3">3줄</option>
+              <option value="4">4줄</option>
+              <option value="5">5줄</option>
+              <option value="6">6줄</option>
+              <option value="8">8줄</option>
+              <option value="10">10줄</option>
+              <option value="12">12줄</option>
+              <option value="15">15줄</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>채팅만 보기 줄 수<br><span class="small">각 화면 📌 옆 말풍선 버튼 — 영상은 흐리게, 작은 화면에도 표시 (소리는 그대로)</span></label>
+            <select id="chatOnlyLinesSelect">
+              <option value="3">3줄</option>
+              <option value="4">4줄</option>
+              <option value="5">5줄</option>
+              <option value="6">6줄</option>
+              <option value="8">8줄</option>
+              <option value="10">10줄</option>
+              <option value="12">12줄</option>
+              <option value="15">15줄</option>
+              <option value="20">20줄</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>채팅만 보기 블러 세기<br><span class="small">왼쪽 = 선명하게, 오른쪽 = 더 흐리게</span></label>
+            <input type="range" id="blurRange" min="0" max="20" step="1">
+            <span class="small mono" id="blurVal" style="width:22px; text-align:right;"></span>
+          </div>
+          <div class="row">
+            <label>채팅 미리보기 글자 크기<br><span class="small">확대 화면 아래 채팅</span></label>
+            <input type="range" id="peekFontRange" min="9" max="24" step="1">
+            <span class="small mono" id="peekFontVal" style="width:22px; text-align:right;"></span>
+          </div>
+          <div class="row">
+            <label>채팅만 보기 글자 크기<br><span class="small">블러 위에 나오는 채팅</span></label>
+            <input type="range" id="chatOnlyFontRange" min="9" max="24" step="1">
+            <span class="small mono" id="chatOnlyFontVal" style="width:22px; text-align:right;"></span>
+          </div>
+          <div class="row">
+            <label>알림 (급증 · 키워드 · 사용자)<br><span class="small">폰 상단 알림 / PC 바탕화면 알림 + 진동</span></label>
+            <div class="toggle" id="notifyToggle"></div>
+          </div>
+          <div class="row" id="keepRow" style="display:none;">
+            <label>백그라운드에서도 계속<br><span class="small">홈 버튼을 눌러도 소리 나는 화면은 계속 재생 + 감시 유지 (나머지 화면은 잠시 멈춤, 상단에 '감시 중' 표시, 배터리 더 씀)</span></label>
+            <div class="toggle" id="keepToggle"></div>
+          </div>
+          <div class="small">순서 바꾸기: 화면 아래 채널 이름을 길게 누른 채 다른 화면 위로 옮기면 자리가 바뀌어요. 📌 고정한 화면은 항상 앞에 와요.</div>
+        </div>
+
+        <div class="sec">
+          <h3>📡 채널 자동감지 등록 <span class="small">(방송 시작→자동추가, 끝나면→자동제거)</span></h3>
+          <div class="row">
+            <input type="text" id="subInput" placeholder="채널 URL, @핸들, 채널ID" style="flex:1">
+            <button id="addSubBtn">등록</button>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label>오프라인 채널 확인 주기</label>
+            <select id="monitorIntervalSelect">
+              <option value="0" selected>끔</option>
+              <option value="3">3분</option>
+              <option value="5">5분</option>
+              <option value="10">10분</option>
+              <option value="30">30분</option>
+            </select>
+          </div>
+          <div class="small">등록된 채널의 라이브 상태는 "현재방송" 탭에서 볼 수 있어요. 종료 감지는 자동으로 저렴하게 항상 돌아가고, 위 주기는 "아직 방송 안 켠 채널"을 확인하는 빈도예요.</div>
+        </div>
+
+
+        <div class="sec">
+          <h3>🔎 검색어 / 해시태그로 1회 추가</h3>
+          <div class="row">
+            <input type="text" id="searchTermInput" placeholder="예: 올림픽공원, #항공직찍" style="flex:1">
+            <button id="addTermBtn">추가</button>
+          </div>
+          <div class="presetlist" id="termList"></div>
+          <div class="row">
+            <button class="primary" id="searchNowBtn" style="flex:1;">지금 검색해서 추가</button>
+          </div>
+          <div class="small">24시간 라이브처럼 계속 도는 채널엔 자동주기 대신 위 "채널 자동감지"를 쓰세요. 이건 1회성 수동 검색용이에요.</div>
+        </div>
+
+        <div class="sec" style="border-bottom:none;">
+          <h3>⭐ 즐겨찾기 프리셋</h3>
+          <div class="row">
+            <input type="text" id="presetName" placeholder="프리셋 이름" style="flex:1">
+            <button id="savePresetBtn">저장</button>
+          </div>
+          <div class="presetlist" id="presetList"></div>
+        </div>
+
+        <div class="sec">
+          <h3>🖼️ 방송모드 대체 이미지 <span class="small">(저작권 회피용)</span></h3>
+          <div class="row">
+            <input type="text" id="subImgUrl" placeholder="이미지 URL 붙여넣기" style="flex:1">
+            <button id="setSubImgUrlBtn">적용</button>
+          </div>
+          <div class="row">
+            <button id="subImgFileBtn" style="flex:1;">내 사진에서 선택</button>
+          </div>
+          <input type="file" id="subImgFileInput" accept="image/*" style="display:none">
+          <div id="subImgPreviewWrap" style="display:none; margin-top:6px;">
+            <img id="subImgPreview" style="width:100%; border-radius:6px; display:block;">
+            <div class="row" style="margin-top:6px;">
+              <button id="clearSubImgBtn" style="flex:1;">이미지 제거</button>
+            </div>
+          </div>
+          <div class="small">상단 "🔴 방송모드" 버튼을 켜면 모든 영상이 이 이미지로 바뀌고, 꺼면 다시 실제 영상이 나와요. 통계 정보는 방송모드 중에도 계속 갱신돼요.</div>
+        </div>
+
+        <div class="sec" id="appInfoSec" style="display:none;">
+          <h3>ℹ️ 앱 정보 / 사용 승인</h3>
+          <div class="small mono" id="appInfoText" style="line-height:1.6;"></div>
+          <div class="row" style="margin-top:6px;">
+            <button id="shareIdBtn" style="flex:1;">내 사용자 ID 보내기</button>
+          </div>
+        </div>
+
+        <div class="sec" style="border-bottom:none;">
+          <h3>💾 설정 백업 / 복원 <span class="small">(브라우저 저장공간이 초기화될 때 대비)</span></h3>
+          <div class="row">
+            <button id="exportSettingsBtn" style="flex:1;">내보내기 (파일로 저장)</button>
+            <button id="importSettingsBtn" style="flex:1;">가져오기</button>
+          </div>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none">
+          <div class="small">채널 등록 목록, 검색어, 즐겨찾기를 JSON 파일로 저장해두면, 저장공간이 날아가도 파일로 복원할 수 있어요. (API 키는 보안상 포함 안 됨)</div>
+        </div>
+      </div>
+
+      <div class="tabPane" id="tabLog">
+        <div class="sec logHead" style="border-bottom:1px solid var(--line); flex:0 0 auto; padding-bottom:8px;">
+          <h3 style="margin:0;">실시간 활동 로그
+            <button class="ghost" id="exportLogBtn" style="float:right; padding:2px 7px; font-size:10.5px;">로그 CSV</button>
+            <button class="ghost" id="exportRecordsBtn" style="float:right; padding:2px 7px; font-size:10.5px; margin-right:4px;" title="방송별 최고 시청자·급증 횟수 등">방송기록 CSV</button>
+          </h3>
+        </div>
+        <div id="log"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+// 폰(안드로이드 앱) / PC 구분 — 화면 배치를 다르게 함
+document.documentElement.classList.add(typeof window.NativeBridge !== 'undefined' ? 'is-phone' : 'is-pc');
+// ---- 테마 ----
+const THEMES = [
+  {id:'midnight', name:'미드나잇', bg:'#0B0E11', panel:'#1A1F26', accent:'#3ED598'},
+  {id:'black',    name:'블랙',     bg:'#000000', panel:'#151515', accent:'#22D3EE'},
+  {id:'blue',     name:'딥블루',   bg:'#0B1220', panel:'#18243F', accent:'#4F8CFF'},
+  {id:'purple',   name:'퍼플',     bg:'#120D1A', panel:'#241A33', accent:'#B48CFF'},
+  {id:'light',    name:'라이트',   bg:'#EEF1F5', panel:'#FFFFFF', accent:'#12A36B'},
+  {id:'trade',    name:'트레이딩', bg:'#0B0E13', panel:'#171C25', accent:'#F0B90B'},
+];
+function applyTheme(id){
+  if(!THEMES.some(t=>t.id===id)) id = 'midnight';
+  document.documentElement.dataset.theme = id;
+  try{ localStorage.setItem('mvm_theme', id); }catch(e){}
+  document.querySelectorAll('.themeBtn').forEach(b=> b.classList.toggle('active', b.dataset.id===id));
+}
+applyTheme(localStorage.getItem('mvm_theme') || 'midnight');
+(function(){
+  const g = $('#themeGrid'); if(!g) return;
+  THEMES.forEach(t=>{
+    const b = document.createElement('button'); b.className='themeBtn'; b.dataset.id=t.id; b.type='button';
+    b.innerHTML = `<span class="sw" style="background:linear-gradient(135deg, ${t.bg} 0 55%, ${t.panel} 55%)"><i style="background:${t.accent}"></i></span>${t.name}`;
+    b.addEventListener('click', ()=> applyTheme(t.id));
+    g.appendChild(b);
+  });
+  applyTheme(document.documentElement.dataset.theme);
+})();
+const grid = $('#grid');
+const logEl = $('#log');
+
+function formatCount(n){
+  if(n>=100000000) return (n/100000000).toFixed(1)+'억';
+  if(n>=10000) return (n/10000).toFixed(1)+'만';
+  return n.toLocaleString('ko-KR');
+}
+function formatElapsed(startTime){
+  const sec = Math.max(0, Math.floor((Date.now()-startTime)/1000));
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+let channels = [];   // {id, videoId, name, liveChatId, rateHistory[], lastCount, lastTs, enlarged}
+let autoGrid = false;
+let rotation = false;
+let rotationInterval = 20;
+let rotationIdx = 0;
+let rotationTimer = null;
+let pollTimer = null;
+
+// ---- native bridge (Android 앱이 대신 요청 → CORS 없음, API 키 불필요) ----
+const Native = (()=>{
+  const has = typeof window.NativeBridge !== 'undefined';
+  const pending = new Map(); let seq = 0;
+  if(has) NativeBridge.onmessage = e=>{
+    const r = JSON.parse(e.data); const cb = pending.get(r.id);
+    if(cb){ pending.delete(r.id); cb(r); }
+  };
+  function call(msg){
+    return new Promise(res=>{ const id='n'+(++seq); pending.set(id,res); NativeBridge.postMessage(JSON.stringify({...msg,id})); });
+  }
+  return {has, call};
+})();
+
+// PC용 실행기(multiview_pc.py)로 열었을 때: 로컬 프록시가 대신 요청
+const LOCAL_PROXY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// PC 실행기로 연 앱 창(주소창 없음)이면 화면 크기에 꽉 차게 맞춤 (크롬이 이미 켜져 있어도)
+if(LOCAL_PROXY && window.locationbar && !window.locationbar.visible){
+  const fill = ()=>{ try{ window.moveTo(screen.availLeft||0, screen.availTop||0); window.resizeTo(screen.availWidth, screen.availHeight); }catch(e){} };
+  fill(); setTimeout(fill, 300);
+}
+
+async function httpReq(url, method='GET', headers={}, body=null){
+  if(Native.has) return Native.call({type:'http', url, method, headers, body});
+  if(LOCAL_PROXY){
+    const r = await fetch('/__proxy', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url, method, headers, body})});
+    return await r.json();
+  }
+  if(WEB_PROXY) return webProxy({url, method, headers, body});
+  const r = await fetch(url, {method, headers, body}); // 앱 밖(일반 브라우저)에서는 CORS 때문에 동작 안 함
+  return {status:r.status, url:r.url, text:await r.text()};
+}
+// ▼▼ 깃허브 페이지 등 일반 브라우저(아이폰 사파리)용: 클라우드플레어 워커 주소 ▼▼
+//    워커를 만든 뒤 아래 '' 안에 그 주소를 넣으세요 (예: 'https://multiview-proxy.내이름.workers.dev')
+const WEB_PROXY_URL = 'https://rapid-mouse-e472multiview-proxy.honjap.workers.dev';
+// ▲▲ 여기까지 ▲▲
+const WEB_PROXY = !Native.has && !LOCAL_PROXY && /^https?:$/.test(location.protocol) && !!WEB_PROXY_URL;
+async function webProxy(req, again){
+  let key = ''; try{ key = localStorage.getItem('mvWebKey') || ''; }catch(e){}
+  let r;
+  try{
+    // text/plain + 사용자 정의 헤더 없음 → 브라우저 사전 확인 요청(OPTIONS)이 안 생겨서 워커 사용량 절반
+    r = await fetch(WEB_PROXY_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({...req, key})});
+  }catch(e){ return {status:-1, url:req.url, text:'워커 연결 실패 (주소 확인 · 하루 무료 한도 초과일 수도): '+e.message}; }
+  if(r.status === 401 && !again){   // 접속 비밀번호 (워커에 MV_KEY 를 정했을 때만)
+    const k = prompt(key ? '접속 비밀번호가 틀렸어요. 다시 입력하세요' : '접속 비밀번호를 입력하세요');
+    if(k){ try{ localStorage.setItem('mvWebKey', k.trim()); }catch(e){} return webProxy(req, true); }
+  }
+  const st = parseInt(r.headers.get('X-Yt-Status'));
+  if(!st) return {status:-1, url:req.url, text:'워커 응답 오류 HTTP '+r.status+' '+(await r.text()).slice(0,80)};
+  return {status:st, url:r.headers.get('X-Yt-Url') || req.url, text:await r.text()};
+}
+
+function saveTextFile(name, text, mime){
+  if(Native.has){ Native.call({type:'save', name, text, mime}).then(r=>{ if(!r.ok) log('파일 저장 실패: '+r.error, true); else log('저장됨: '+r.path); }); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:mime}));
+  a.download = name; a.click();
+}
+
+// ---- YouTube page parsing (no Data API) ----
+const YT_HEADERS = {
+  'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+  'Accept-Language':'ko-KR,ko;q=0.9,en;q=0.5',
+  'Cookie':'CONSENT=YES+cb; SOCS=CAI'
+};
+const YT_CFG = {key:null, ver:'2.20241101.00.00', ctx:null, visitor:null};
+const PLAYER_MARKERS = ['var ytInitialPlayerResponse = ', 'ytInitialPlayerResponse = '];
+const DATA_MARKERS = ['var ytInitialData = ', 'window["ytInitialData"] = ', 'ytInitialData = '];
+
+async function ytGet(url){
+  const r = await httpReq(url, 'GET', YT_HEADERS);
+  if(r.status<200 || r.status>=400) throw new Error(r.status<0 ? r.text : `HTTP ${r.status}`);
+  const k = r.text.match(/"INNERTUBE_API_KEY":"([^"]+)"/); if(k) YT_CFG.key = k[1];
+  const v = r.text.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/); if(v) YT_CFG.ver = v[1];
+  // 유튜브 웹이 실제로 쓰는 요청 정보(context) 그대로 저장 → 채팅 요청에 사용
+  const ctx = extractJson(r.text, ['"INNERTUBE_CONTEXT":']);
+  if(ctx && ctx.client){ YT_CFG.ctx = ctx; if(ctx.client.visitorData) YT_CFG.visitor = ctx.client.visitorData; }
+  return r;
+}
+async function ytPost(path, payload){
+  const url = `https://www.youtube.com/youtubei/v1/${path}?prettyPrint=false${YT_CFG.key?'&key='+YT_CFG.key:''}`;
+  const context = YT_CFG.ctx || {client:{clientName:'WEB', clientVersion:YT_CFG.ver, hl:'ko', gl:'KR'}};
+  const body = JSON.stringify({context, ...payload});
+  const headers = {...YT_HEADERS, 'Content-Type':'application/json',
+    'Origin':'https://www.youtube.com', 'X-Youtube-Client-Name':'1', 'X-Youtube-Client-Version':YT_CFG.ver};
+  if(YT_CFG.visitor) headers['X-Goog-Visitor-Id'] = YT_CFG.visitor;
+  const r = await httpReq(url, 'POST', headers, body);
+  if(r.status<200 || r.status>=400){
+    let why = ''; try{ why = JSON.parse(r.text)?.error?.message || ''; }catch(e){}
+    const err = new Error(r.status<0 ? r.text : `HTTP ${r.status}${why?' '+why:''}`);
+    err.status = r.status; throw err;
+  }
+  return JSON.parse(r.text);
+}
+
+// html 안에 박힌 JSON 객체를 괄호 짝 맞춰서 꺼냄
+function extractJson(html, markers){
+  for(const mk of markers){
+    let i = html.indexOf(mk); if(i<0) continue;
+    i = html.indexOf('{', i); if(i<0) continue;
+    let depth=0, inStr=false, esc=false;
+    for(let j=i; j<html.length; j++){
+      const c = html[j];
+      if(inStr){ if(esc) esc=false; else if(c==='\\') esc=true; else if(c==='"') inStr=false; continue; }
+      if(c==='"') inStr=true;
+      else if(c==='{') depth++;
+      else if(c==='}'){ depth--; if(depth===0){ try{ return JSON.parse(html.slice(i,j+1)); }catch(e){ break; } } }
+    }
+  }
+  return null;
+}
+function findAllKey(obj, key, limit=Infinity){
+  const out=[], stack=[obj];
+  while(stack.length && out.length<limit){
+    const o = stack.pop();
+    if(!o || typeof o!=='object') continue;
+    if(Array.isArray(o)){ for(let i=o.length-1;i>=0;i--) stack.push(o[i]); continue; }
+    if(key in o) out.push(o[key]);
+    const ks = Object.keys(o); for(let i=ks.length-1;i>=0;i--) if(ks[i]!==key) stack.push(o[ks[i]]);
+  }
+  return out;
+}
+const findKey = (obj, key)=> obj ? (findAllKey(obj, key, 1)[0] ?? null) : null;
+const textOf = t => !t ? '' : (t.simpleText ?? (t.runs||[]).map(r=>r.text).join(''));
+function parseKoCount(t){ // "1.2만명 시청 중", "3,456명", "1.2K watching"
+  const m = (t||'').replace(/,/g,'').match(/([\d.]+)\s*(천|만|억|K|M|B)?/i);
+  if(!m) return null;
+  const mult = {'천':1e3,'만':1e4,'억':1e8,'k':1e3,'m':1e6,'b':1e9}[(m[2]||'').toLowerCase()] || 1;
+  return Math.round(parseFloat(m[1])*mult);
+}
+
+function parseWatchPage(html){
+  const player = extractJson(html, PLAYER_MARKERS);
+  const data = extractJson(html, DATA_MARKERS);
+  const vd = player?.videoDetails || {};
+  const lbd = player?.microformat?.playerMicroformatRenderer?.liveBroadcastDetails || {};
+  const owner = findKey(data, 'videoOwnerRenderer');
+  const vvc = findKey(data, 'videoViewCountRenderer');
+  let viewers = null;
+  if(vvc){
+    const t = textOf(vvc.viewCount);
+    if(vvc.isLive || /시청|watching/i.test(t)) viewers = vvc.originalViewCount ? parseInt(vvc.originalViewCount) : parseKoCount(t);
+  }
+  let chatCont = null;
+  const lcr = findKey(data, 'liveChatRenderer');
+  if(lcr){
+    const items = findKey(lcr, 'subMenuItems'); // [0]=인기채팅, [1]=전체채팅
+    chatCont = items?.[1]?.continuation?.reloadContinuationData?.continuation
+            || lcr.continuations?.[0]?.reloadContinuationData?.continuation || null;
+  }
+  const base = owner?.navigationEndpoint?.browseEndpoint?.canonicalBaseUrl || '';
+  return {
+    videoId: vd.videoId || null,
+    title: vd.title || '',
+    channelId: vd.channelId || null,
+    channelName: owner ? textOf(owner.title) : (vd.author || null),
+    handle: base.startsWith('/@') ? decodeURIComponent(base.slice(1)) : null,
+    subsText: owner ? textOf(owner.subscriberCountText).replace(/구독자\s*/,'') : '',
+    isLive: !!(vd.isLive || lbd.isLiveNow),
+    ended: !!lbd.endTimestamp,
+    startTime: lbd.startTimestamp ? Date.parse(lbd.startTimestamp) : null,
+    playable: player?.playabilityStatus?.status || null,
+    viewers, chatCont
+  };
+}
+async function fetchWatch(videoId){
+  const r = await ytGet(`https://www.youtube.com/watch?v=${videoId}&hl=ko&gl=KR`);
+  return parseWatchPage(r.text);
+}
+function applyWatchInfo(ch, w){
+  if(w.title) ch.name = w.title.slice(0,22);
+  if(w.channelId) ch.channelId = w.channelId;
+  if(w.channelName) ch.channelName = w.channelName;
+  if(w.handle) ch.handle = w.handle;
+  if(w.subsText) ch.subscribersText = w.subsText;
+  ch.online = w.isLive;
+  if(w.viewers!=null) ch.viewers = w.viewers;
+  if(w.startTime) ch.startTime = w.startTime;
+  if(typeof getRec==='function' && w.videoId){   // 방송별 기록 갱신
+    const rec = getRec(ch);
+    rec.channel = ch.channelName || rec.channel; rec.handle = ch.handle || rec.handle;
+    rec.title = w.title || rec.title; rec.start = ch.startTime || rec.start; rec.last = Date.now();
+    if(ch.viewers!=null && ch.viewers > (rec.maxViewers||0)) rec.maxViewers = ch.viewers;
+    recDirty = true;
+  }
+}
+
+// ======================================================================
+//  추가 기능 모음: 아이콘 / 키워드·사용자 알림 / 급증 바로가기 / 방송기록 /
+//  채팅 미리보기 / 소리 화면 / 고정·순서 / 알림 / 높이 조절
+// ======================================================================
+
+// ---- SVG 아이콘 (글꼴에 없는 기호가 네모로 보이는 문제 해결) ----
+const ICON = {
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>',
+  power:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg>',
+  pinOn:'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l-1 6 4 4H6l4-4z" fill="currentColor"/><path d="M12 13v8" fill="none"/></svg>',
+  sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  shrink:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>',
+  noteOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M3 3l18 18"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>'
+};
+
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msgText = m => !m ? '' : (m.simpleText ?? (m.runs||[]).map(r=> r.text ?? (r.emoji?.shortcuts?.[0] || '')).join(''));
+
+// ---- 소리 화면 고르기: 고른 화면이 있으면 그것만, 없으면 확대 화면만 소리 (영상 다시 로딩 없이) ----
+let soundId = null;
+let muteAll = false;   // 유튜브로 열었을 때 이중으로 안 들리게 전체 음소거
+const isAudible = ch => !muteAll && (soundId ? ch.id===soundId : !!ch.enlarged);   // 채팅만 보기여도 소리는 그대로
+function setMuteAll(on){
+  muteAll = on;
+  $('#unmuteAllBtn').style.display = on ? '' : 'none';
+  applyAudio(); updateInfoPanels();
+}
+// ▶ 유튜브로 열기 / 채팅탭·로그의 "그 순간 보기" 링크 → 멀티뷰 소리 전부 끔
+document.addEventListener('click', e=>{
+  const a = e.target.closest('a[href*="youtube.com/watch"]');
+  if(!a) return;
+  // PC: 평소 크롬(로그인 그대로)의 새 창으로 열기 — 실행기가 없을 때만 팝업
+  if(!Native.has){
+    e.preventDefault(); e.stopPropagation();
+    if(LOCAL_PROXY){
+      const href = a.href;
+      fetch('/__open', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:href})})
+        .then(r=>{ if(!r.ok) throw 0; })
+        .catch(()=>{ log('⚠ 유튜브 창을 못 열었어요 — 검은 창(실행기)을 껐다가 멀티뷰_실행.bat 을 다시 실행해주세요'); alert('검은 창(실행기)을 껐다가 멀티뷰_실행.bat 을 다시 실행해주세요.\n(새 실행기여야 평소 크롬으로 열려요)'); });
+    } else {
+    const w = Math.min(1280, screen.availWidth-80), h = Math.min(760, screen.availHeight-80);
+    const l = (screen.availLeft||0) + Math.round((screen.availWidth-w)/2), t = (screen.availTop||0) + Math.round((screen.availHeight-h)/2);
+    const win = window.open(a.href, 'mvyt_'+Date.now(), `popup=yes,width=${w},height=${h},left=${l},top=${t}`);
+    if(!win) window.open(a.href, '_blank');
+    }
+  }
+  if(muteAll) return;
+  setMuteAll(true);
+  log('유튜브로 열어서 멀티뷰 소리를 껐어요 (위의 🔇 버튼이나 화면을 누르면 다시 켜짐)');
+}, true);
+// 영상이 막 로딩된 직후엔 명령을 못 받으므로 몇 번 나눠서 소리 켜기/끄기 명령 보냄
+function kickAudio(){ [800, 2000, 4000].forEach(ms=> setTimeout(applyAudio, ms)); }
+function applyAudio(){
+  channels.forEach(ch=>{
+    const f = grid.querySelector(`.tile[data-id="${ch.id}"] iframe`);
+    if(!f) return;
+    try{
+      f.contentWindow.postMessage(JSON.stringify({event:'listening', id:ch.id, channel:'widget'}), '*');
+      f.contentWindow.postMessage(JSON.stringify({event:'command', func: isAudible(ch)?'unMute':'mute', args:''}), '*');
+      if(isAudible(ch)) f.contentWindow.postMessage(JSON.stringify({event:'command', func:'setVolume', args:[100]}), '*');
+    }catch(e){}
+  });
+}
+
+$('#unmuteAllBtn').addEventListener('click', ()=>{ setMuteAll(false); kickAudio(); });
+
+// ---- 앱이 뒤로 갈 때 / 돌아올 때 (앱에서 호출) ----
+// 뒤로 가면: 소리 나는 화면만 계속, 나머지는 잠시 멈춤 (데이터·배터리 절약, 채팅 감시는 계속)
+// 돌아오면: 멈췄던 화면을 실시간 지점으로 다시 틀기
+let bgPaused = [];
+function ytCmd(ch, func){
+  const f = grid.querySelector(`.tile[data-id="${ch.id}"] iframe`);
+  try{ f && f.contentWindow.postMessage(JSON.stringify({event:'command', func, args:''}), '*'); }catch(e){}
+}
+window.onAppBackground = ()=>{
+  bgPaused = channels.filter(ch=> !isAudible(ch) && !ch.videoOff && !broadcastMode).map(ch=> ch.id);
+  bgPaused.forEach(id=>{ const ch = channels.find(c=>c.id===id); if(ch) ytCmd(ch, 'pauseVideo'); });
+};
+window.onAppForeground = ()=>{
+  bgPaused.forEach(id=>{
+    const ch = channels.find(c=>c.id===id); if(!ch) return;
+    const v = grid.querySelector(`.tile[data-id="${ch.id}"] .vwrap`);
+    if(v) v.innerHTML = videoAreaHTML(ch);   // 다시 로딩 → 실시간 지점부터
+  });
+  bgPaused = [];
+  kickAudio();
+};
+
+// ---- 순서 바꾸기 ----
+function moveChannel(fromId, toId){
+  const from = channels.findIndex(c=>c.id===fromId), to = channels.findIndex(c=>c.id===toId);
+  if(from<0 || to<0) return;
+  const [m] = channels.splice(from, 1);
+  channels.splice(to, 0, m);
+  const target = channels.find(c=>c.id===toId);
+  if(target) m.pinned = !!target.pinned;   // 고정 칸으로 옮기면 같이 고정
+  relayout();
+}
+// 채널 이름 부분을 길게(0.45초) 눌러서 다른 화면 위로 끌어다 놓기
+grid.addEventListener('pointerdown', e=>{
+  const head = e.target.closest('.info .titles');
+  if(!head) return;
+  const cell = head.closest('.cell');
+  const id = cell?.querySelector('.info')?.dataset.id;
+  if(!id) return;
+  const sx = e.clientX, sy = e.clientY;
+  let drag = null;
+  const timer = setTimeout(()=>{
+    drag = {id, cell};
+    cell.classList.add('dragging');
+    if(navigator.vibrate) try{ navigator.vibrate(25); }catch(_){}
+  }, 450);
+  const overCell = ev => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cell');
+  const move = ev=>{
+    if(!drag){ if(Math.hypot(ev.clientX-sx, ev.clientY-sy) > 10){ clearTimeout(timer); done(); } return; }
+    ev.preventDefault();
+    grid.querySelectorAll('.dropTarget').forEach(x=>x.classList.remove('dropTarget'));
+    const o = overCell(ev);
+    if(o && o!==drag.cell && o.querySelector('.info')) o.classList.add('dropTarget');
+  };
+  const up = ev=>{
+    clearTimeout(timer);
+    if(drag){
+      const toId = overCell(ev)?.querySelector('.info')?.dataset.id;
+      drag.cell.classList.remove('dragging');
+      grid.querySelectorAll('.dropTarget').forEach(x=>x.classList.remove('dropTarget'));
+      if(toId && toId!==drag.id) moveChannel(drag.id, toId);
+    }
+    done();
+  };
+  function done(){ window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); }
+  window.addEventListener('pointermove', move, {passive:false});
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+});
+
+// ---- 확대 화면 채팅 미리보기 ----
+let chatPeekOn = localStorage.getItem('mvm_chatpeek')!=='0';
+let peekLines = Math.min(15, Math.max(2, parseInt(localStorage.getItem('mvm_peeklines')) || 5));
+let chatOnlyLines = Math.min(20, Math.max(3, parseInt(localStorage.getItem('mvm_chatonlylines')) || 4));
+function chatPeekHTML(ch){
+  const lines = (ch.recentChat||[]).slice(-(ch.chatOnly ? chatOnlyLines : peekLines)).map(m=>
+    `<div class="${m.hit?'hit':''}"><span class="a">${esc(m.a)}</span>${esc(m.m)}</div>`).join('');
+  if(!lines && ch.chatOnly) return `<div class="wait">${ch.liveChatId ? '채팅 기다리는 중…' : '채팅 연결 중… (채팅이 꺼진 방송일 수 있어요)'}</div>`;
+  return lines;
+}
+// 채팅만 보기 켜기/끄기 — 영상은 다시 로딩하지 않고 흐림 처리만 (소리는 영향 없음)
+function toggleChatOnly(ch){
+  ch.chatOnly = !ch.chatOnly;
+  const t = grid.querySelector(`.tile[data-id="${ch.id}"]`);
+  if(t) t.classList.toggle('chatOnly', !!ch.chatOnly);
+  // 채팅 연결이 끊겨 있으면(3번 실패 후 포기한 경우 포함) 다시 연결
+  if(ch.chatOnly && !ch.liveChatId && !ch._reconn){
+    ch._reconn = true; ch._retry = 0;
+    Promise.resolve(initChatTracking(ch)).finally(()=>{ ch._reconn = false; updateChatPeek(ch); });
+  }
+  applyAudio(); updateChatPeeks(); updateInfoPanels();
+}
+function updateChatPeek(ch){
+  try{
+    const el = grid.querySelector(`.tile[data-id="${ch.id}"] .chatPeek`);
+    if(el){ el.classList.toggle('on', chatPeekOn && !ch.peekOff); el.innerHTML = chatPeekHTML(ch); }
+  }catch(e){}   // 한 화면 오류가 다른 화면 채팅 표시를 막지 않게
+}
+function updateChatPeeks(){ channels.forEach(updateChatPeek); }
+
+// ---- 급증/키워드 순간 바로가기 링크 (방송 시작 기준 몇 초 지점, 20초 앞부터) ----
+function momentUrl(ch, t){
+  if(!ch.startTime) return `https://www.youtube.com/watch?v=${ch.videoId}`;
+  const off = Math.max(0, Math.floor((t - ch.startTime)/1000) - 20);
+  return `https://www.youtube.com/watch?v=${ch.videoId}&t=${off}s`;
+}
+
+// ---- 채팅 탭: 닉네임 / 내용 검색 (모든 방송 채팅에서 찾아서 쌓기 + 알림) ----
+// 검색어: {t:'단어', type:'all'|'user'|'msg', alarm:true/false, n:찾은 횟수}
+let chatTerms = JSON.parse(localStorage.getItem('mvm_chatterms')||'null');
+if(!Array.isArray(chatTerms)){   // 예전 설정 탭의 키워드/닉네임을 그대로 옮겨옴
+  chatTerms = [];
+  JSON.parse(localStorage.getItem('mvm_kw')||'[]').forEach(t=> chatTerms.push({t, type:'msg', alarm:true}));
+  JSON.parse(localStorage.getItem('mvm_alertusers')||'[]').forEach(t=> chatTerms.push({t, type:'user', alarm:true}));
+}
+let chatNotifyOn = localStorage.getItem('mvm_chatnotify')!=='0';
+const TYPE_LABEL = {all:'닉네임+내용', user:'닉네임', msg:'내용'};
+const FEED_MAX = 500;
+let feedCount = 0, unread = 0;
+
+function saveChatTerms(){
+  localStorage.setItem('mvm_chatterms', JSON.stringify(chatTerms.map(({t,type,alarm})=>({t,type,alarm}))));
+  renderChatTerms();
+}
+function renderChatTerms(){
+  const box = $('#termBox'); box.innerHTML = '';
+  if(!chatTerms.length){ box.innerHTML = '<div class="empty">등록된 검색어가 없어요. 맨 아래에서 추가하세요.</div>'; }
+  chatTerms.forEach(term=>{
+    const row = document.createElement('div'); row.className = 'preset term';
+    const ty = document.createElement('span'); ty.className='tType'; ty.textContent = TYPE_LABEL[term.type]||'닉네임+내용';
+    const tx = document.createElement('span'); tx.className='tText'; tx.textContent = term.t;
+    const cn = document.createElement('span'); cn.className='tCnt'; cn.textContent = term.n ? term.n+'건' : '';
+    const bell = document.createElement('label'); bell.className='bell'; bell.title='이 검색어가 나오면 알림 받기';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!term.alarm;
+    cb.addEventListener('change', ()=>{ term.alarm = cb.checked; saveChatTerms(); });
+    bell.append(cb, document.createTextNode('알림'));
+    const x = document.createElement('button'); x.textContent='✕';
+    x.addEventListener('click', ()=>{
+      if(!confirm(`검색어 "${term.t}" (${TYPE_LABEL[term.type]}) 를 삭제할까요?`)) return;
+      chatTerms = chatTerms.filter(v=>v!==term); saveChatTerms();
+    });
+    row.append(ty, tx, cn, bell, x); box.appendChild(row);
+  });
+  $('#chatStat').textContent = `검색어 ${chatTerms.length}개 · 결과 ${feedCount}건`;
+}
+function addChatTerm(){
+  const t = $('#termInput').value.trim(); const type = $('#termType').value;
+  if(!t) return;
+  if(chatTerms.some(v=> v.t.toLowerCase()===t.toLowerCase() && v.type===type)){ $('#termInput').value=''; return; }
+  const term = {t, type, alarm:true};
+  chatTerms.push(term); saveChatTerms(); $('#termInput').value='';
+  // 방금 추가한 검색어로 지금까지 받아둔 최근 채팅도 훑어서 보여줌 (알림은 안 보냄)
+  channels.forEach(ch=> (ch.recentChat||[]).forEach(m=>{
+    if(termMatch(term, (m.a||'').replace(/^@/,'').toLowerCase(), (m.m||'').toLowerCase())) addFeedItem(ch, m, term, Date.now(), momentUrl(ch, Date.now()));
+  }));
+}
+$('#termAddBtn').addEventListener('click', addChatTerm);
+$('#termInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addChatTerm(); });
+
+// "검색어1, 검색어2" → 쉼표로 나눈 것 중 하나라도 나오면 검색됨
+function termParts(t){ return String(t||'').split(',').map(x=>x.trim()).filter(Boolean); }
+function termMatch(term, author, text){
+  return termParts(term.t).some(part=>{
+    const q = part.toLowerCase(), qu = q.replace(/^@/,'');
+    const u = qu && (qu.length>=2 ? author.includes(qu) : author===qu);
+    const c = q && text.includes(q);
+    return term.type==='user' ? u : term.type==='msg' ? c : (u || c);
+  });
+}
+// 채널마다 고정 색 (이름으로 색 정함)
+function chColor(name){ let h=0; for(const c of String(name)) h=(h*31 + c.charCodeAt(0))%360; return `hsl(${h},65%,var(--chL,62%))`; }
+function highlight(text, q){
+  const t = esc(text); if(!q) return t;
+  const parts = termParts(q).map(x=>x.replace(/^@/,'')).filter(Boolean);
+  if(!parts.length) return t;
+  const re = new RegExp(parts.map(x=> esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'), 'gi');
+  return t.replace(re, x=>`<mark>${x}</mark>`);
+}
+function addFeedItem(ch, m, term, t, url){
+  const feed = $('#chatFeed');
+  feed.querySelector('.feedEmpty')?.remove();
+  const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+  const name = ch.channelName || ch.name;
+  const time = new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const q = term.t.replace(/^@/,'');
+  const d = document.createElement('div'); d.className='fItem'; d.style.setProperty('--c', chColor(name));
+  d.innerHTML = `<div class="fHead"><span class="mono">${time}</span><span class="fCh">${esc(name)}</span>`
+    + `<span class="fUser">${term.type==='msg' ? esc(m.a) : highlight(m.a, q)}</span>`
+    + `<span class="fTerm">${esc(term.t)}</span><a class="fGo" href="${esc(url)}" target="_blank" rel="noopener" title="그 순간 방송 보기">▶</a></div>`
+    + `<div class="fMsg">${term.type==='user' ? esc(m.m) : highlight(m.m, term.t)}</div>`;
+  feed.appendChild(d);   // 채팅처럼 아래에 쌓임
+  while(feed.children.length > FEED_MAX) feed.firstElementChild.remove();
+  if(atBottom) feed.scrollTop = feed.scrollHeight;
+  feedCount++; term.n = (term.n||0)+1;
+  if(!$('#tabChat').classList.contains('active')){ unread++; $('#chatBadge').textContent = unread>99?'99+':unread; }
+  renderChatTerms();
+}
+$('#clearFeedBtn').addEventListener('click', ()=>{
+  if(!confirm('검색 결과를 모두 지울까요? (검색어는 그대로 남아요)')) return;
+  $('#chatFeed').innerHTML = '<div class="feedEmpty">검색 결과를 지웠어요.</div>';
+  feedCount = 0; chatTerms.forEach(t=> t.n=0); renderChatTerms();
+});
+$('#chatNotifyToggle').classList.toggle('on', chatNotifyOn);
+$('#chatNotifyToggle').addEventListener('click', ()=>{
+  chatNotifyOn = !chatNotifyOn; $('#chatNotifyToggle').classList.toggle('on', chatNotifyOn);
+  localStorage.setItem('mvm_chatnotify', chatNotifyOn?'1':'0');
+  if(chatNotifyOn){
+    if(Native.has) NativeBridge.postMessage(JSON.stringify({type:'notifyPerm'}));
+    else if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+  }
+});
+// 로그 탭을 열면 안 읽은 수 지움
+document.querySelector('.tabBtn[data-tab=log]').addEventListener('click', ()=>{ logUnread = 0; $('#logBadge').textContent = ''; });
+// 채팅 탭을 열면 안 읽은 수 지우고 맨 아래로
+document.querySelector('.tabBtn[data-tab=chat]').addEventListener('click', ()=>{
+  unread = 0; $('#chatBadge').textContent = '';
+  const f = $('#chatFeed'); setTimeout(()=>{ f.scrollTop = f.scrollHeight; }, 0);
+});
+
+function checkAlerts(ch, msgs){
+  if(!chatTerms.length) return;
+  const name = ch.channelName || ch.name;
+  msgs.forEach(m=>{
+    const text = (m.m||'').toLowerCase();
+    const author = (m.a||'').replace(/^@/,'').toLowerCase();
+    const hits = chatTerms.filter(t=> termMatch(t, author, text));
+    if(!hits.length) return;
+    m.hit = true;
+    const now = Date.now(), url = momentUrl(ch, now);
+    addFeedItem(ch, m, hits[0], now, url);
+    flashTile(ch);
+    const rec = getRec(ch); rec.kw = (rec.kw||0) + 1; recDirty = true;
+    const al = hits.find(t=> t.alarm);
+    if(al){
+      log(`${name} — "${al.t}" · ${m.a}: ${(m.m||'').slice(0,80)}`, 'kw', url);
+      if(chatNotifyOn) notify(`💬 ${al.t} · ${name}`, `${m.a}: ${(m.m||'').slice(0,100)}`, 's:'+ch.id+':'+al.t, 20000, true);
+    }
+  });
+}
+function flashTile(ch){
+  const t = grid.querySelector(`.tile[data-id="${ch.id}"]`);
+  if(!t) return;
+  t.classList.remove('kwhit'); void t.offsetWidth; t.classList.add('kwhit');
+  clearTimeout(t._kwTimer); t._kwTimer = setTimeout(()=> t.classList.remove('kwhit'), 4000);
+}
+
+// ---- 알림 (앱: 폰 상단 알림 / PC: 바탕화면 알림) ----
+let notifyOn = localStorage.getItem('mvm_notify')==='1';
+const lastNotify = {};
+function notify(title, text, key, gapMs=60000, fromChatTab=false){
+  if(!fromChatTab && !notifyOn) return;
+  const now = Date.now();
+  if(lastNotify[key] && now - lastNotify[key] < gapMs) return;   // 같은 알림은 일정 시간 한 번만
+  lastNotify[key] = now;
+  if(Native.has){ NativeBridge.postMessage(JSON.stringify({type:'notify', title, text})); return; }
+  try{
+    if('Notification' in window && Notification.permission==='granted') new Notification(title, {body:text});
+    if(navigator.vibrate) navigator.vibrate([120,60,120]);
+  }catch(e){}
+}
+
+// ---- 방송별 기록 (최고 시청자, 최고 채팅, 급증 횟수·시각, 키워드 알림 수) ----
+let records = JSON.parse(localStorage.getItem('mvm_records')||'{}');
+let recDirty = false;
+function getRec(ch){
+  if(!records[ch.videoId]) records[ch.videoId] = {videoId:ch.videoId, channel:'', handle:'', title:'', start:null, first:Date.now(), last:Date.now(), maxViewers:0, peakRate:0, peakTime:null, surges:[], kw:0};
+  return records[ch.videoId];
+}
+function saveRecords(){
+  if(!recDirty) return;
+  recDirty = false;
+  const keys = Object.keys(records);
+  if(keys.length > 200){ keys.sort((a,b)=> (records[a].last||0)-(records[b].last||0)).slice(0, keys.length-200).forEach(k=> delete records[k]); }
+  try{ localStorage.setItem('mvm_records', JSON.stringify(records)); }catch(e){}
+}
+function exportRecords(){
+  saveRecords();
+  const f = t => t ? new Date(t).toLocaleString('ko-KR',{hour12:false}) : '';
+  const hm = t => new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const dur = r => { const st = r.start||r.first; if(!st||!r.last) return ''; const m = Math.max(0,Math.round((r.last-st)/60000)); return `${Math.floor(m/60)}시간 ${m%60}분`; };
+  const head = ['날짜','채널','핸들','방송 제목','방송 시작','마지막 확인','방송 시간(확인 기준)','최고 시청자','최고 채팅(분당)','최고 채팅 시각','급증 횟수','급증 시각','키워드/사용자 알림 수','링크'];
+  const rows = Object.values(records).sort((a,b)=>(b.last||0)-(a.last||0)).map(r=>[
+    f(r.start||r.first).split(' ').slice(0,3).join(' '), r.channel, r.handle, r.title, f(r.start), f(r.last), dur(r),
+    r.maxViewers||'', r.peakRate||'', r.peakTime?hm(r.peakTime):'', (r.surges||[]).length, (r.surges||[]).map(hm).join(' / '),
+    r.kw||0, `https://www.youtube.com/watch?v=${r.videoId}`]);
+  const csv = '﻿' + [head, ...rows].map(r=> r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  saveTextFile(`multiview-records-${Date.now()}.csv`, csv, 'text/csv');
+}
+$('#exportRecordsBtn').addEventListener('click', exportRecords);
+setInterval(saveRecords, 15000);
+
+// ---- 설정 토글: 채팅 미리보기 / 알림 / 백그라운드 감시 ----
+// 채팅만 보기 블러 세기 (0~20, 기본 8)
+let blurPx = parseInt(localStorage.getItem('mvm_blur'));
+if(isNaN(blurPx)) blurPx = 8;
+function applyBlur(){ grid.style.setProperty('--blur', blurPx + 'px'); grid.classList.toggle('noblur', blurPx===0); $('#blurVal').textContent = blurPx; }
+$('#blurRange').value = String(blurPx);
+// 채팅 글자 크기 (미리보기 / 채팅만 보기 따로)
+[['peekFont','mvm_peekfont',12],['chatOnlyFont','mvm_chatonlyfont',12]].forEach(([k,key,def])=>{
+  let v = parseInt(localStorage.getItem(key)); if(isNaN(v)) v = def;
+  const set = ()=>{ grid.style.setProperty('--'+k, v+'px'); $('#'+k+'Val').textContent = v; };
+  $('#'+k+'Range').value = String(v); set();
+  $('#'+k+'Range').addEventListener('input', e=>{ v = parseInt(e.target.value)||def; set(); localStorage.setItem(key, String(v)); });
+});
+$('#blurRange').addEventListener('input', e=>{ blurPx = parseInt(e.target.value) || 0; applyBlur(); localStorage.setItem('mvm_blur', String(blurPx)); });
+applyBlur();
+$('#chatOnlyLinesSelect').value = String(chatOnlyLines);
+$('#chatOnlyLinesSelect').addEventListener('change', e=>{
+  chatOnlyLines = parseInt(e.target.value) || 4;
+  localStorage.setItem('mvm_chatonlylines', String(chatOnlyLines));
+  updateChatPeeks();
+});
+$('#peekLinesSelect').value = String(peekLines);
+$('#peekLinesSelect').addEventListener('change', e=>{
+  peekLines = parseInt(e.target.value) || 5;
+  localStorage.setItem('mvm_peeklines', String(peekLines));
+  updateChatPeeks();
+});
+$('#chatPeekToggle').classList.toggle('on', chatPeekOn);
+$('#chatPeekToggle').addEventListener('click', ()=>{
+  chatPeekOn = !chatPeekOn; $('#chatPeekToggle').classList.toggle('on', chatPeekOn);
+  localStorage.setItem('mvm_chatpeek', chatPeekOn?'1':'0'); updateChatPeeks();
+});
+$('#notifyToggle').classList.toggle('on', notifyOn);
+$('#notifyToggle').addEventListener('click', ()=>{
+  notifyOn = !notifyOn; $('#notifyToggle').classList.toggle('on', notifyOn);
+  localStorage.setItem('mvm_notify', notifyOn?'1':'0');
+  if(notifyOn){
+    if(Native.has) NativeBridge.postMessage(JSON.stringify({type:'notifyPerm'}));
+    else if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+  }
+});
+if(Native.has){
+  $('#keepRow').style.display = 'flex';
+  let keepOn = localStorage.getItem('mvm_keep')==='1';
+  $('#keepToggle').classList.toggle('on', keepOn);
+  $('#keepToggle').addEventListener('click', ()=>{
+    keepOn = !keepOn; $('#keepToggle').classList.toggle('on', keepOn);
+    localStorage.setItem('mvm_keep', keepOn?'1':'0');
+    NativeBridge.postMessage(JSON.stringify({type:'keepAlive', on:keepOn}));
+  });
+}
+
+// ---- 높이 조절: 영상 ↔ 아래 패널, 채널 상태 ↔ 로그 (끌어서 조절, 최소 높이 보장, 저장) ----
+const MIN_VIDEO_H = 140;   // 영상 영역 최소 (상단바 + 화면 한 줄 정도)
+function panelLimits(){
+  const minP = $('#panelHandle').offsetHeight + $('#tabBar').offsetHeight + 120;  // 탭 + 내용 조금
+  const maxP = window.innerHeight - $('#topbar').offsetHeight - MIN_VIDEO_H;
+  return [minP, Math.max(minP, maxP)];
+}
+function setPanelH(h){
+  const [mn, mx] = panelLimits();
+  h = Math.round(Math.min(mx, Math.max(mn, h)));
+  $('#bottomPanel').style.height = h + 'px';
+  return h;
+}
+// 로그는 별도 탭이라 높이 조절 필요 없음 (예전 호출과 호환용)
+function setLogH(){ return 0; }
+// dir: -1 = 위로 끌면 커짐(손잡이 아래쪽 칸), +1 = 아래로 끌면 커짐(손잡이 위쪽 칸)
+function makeResizer(handle, getH, setH, key, dir=-1){
+  handle.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    const sy = e.clientY, sh = getH();
+    handle.classList.add('active');
+    try{ handle.setPointerCapture(e.pointerId); }catch(_){}
+    const move = ev=>{ ev.preventDefault(); setH(sh + dir*(ev.clientY - sy)); };
+    const up = ()=>{
+      handle.classList.remove('active');
+      localStorage.setItem(key, String(getH()));
+      if(!isCollapsed()) localStorage.setItem('mvm_panelH', String($('#bottomPanel').offsetHeight));
+      localStorage.setItem('mvm_logH', String($('#log').offsetHeight));
+      handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  });
+}
+// 등록 목록 아래를 끌어서 늘리기/줄이기 (공통) — 높이는 목록마다 기억
+function addListResizer(id, defH){
+  const list = document.getElementById(id); if(!list || list.dataset.rs) return;
+  list.dataset.rs = '1'; list.classList.add('sized');
+  const h = document.createElement('div');
+  h.className = 'dragHandle listHandle'; h.title = '끌어서 목록 높이 늘리기/줄이기';
+  list.after(h);
+  const key = 'mvm_listH_' + id;
+  const setH = v=>{ v = Math.round(Math.min(2000, Math.max(40, v))); list.style.height = v + 'px'; return v; };
+  setH(parseInt(localStorage.getItem(key)) || defH);
+  makeResizer(h, ()=> list.offsetHeight, setH, key, +1);
+}
+setTimeout(()=>{
+  [['termList',110],['presetList',120],]
+    .forEach(([id,h])=> addListResizer(id, h));
+}, 0);
+
+// ▾ 버튼: 한 번에 맨 아래로 접기 (탭 제목만 보임) / ▴ 다시 누르면 원래 높이로
+const isCollapsed = ()=> $('#bottomPanel').classList.contains('collapsed');
+function setCollapsed(on){
+  $('#bottomPanel').classList.toggle('collapsed', on);
+  $('#collapseBtn').textContent = on ? '▴' : '▾';
+  localStorage.setItem('mvm_panelCollapsed', on ? '1' : '0');
+  if(!on){ setPanelH(parseInt(localStorage.getItem('mvm_panelH')) || Math.round(window.innerHeight*0.46)); setLogH($('#log').offsetHeight); }
+}
+$('#collapseBtn').addEventListener('click', ()=> setCollapsed(!isCollapsed()));
+// 접힌 상태에서 막대를 끌면 펴지면서 바로 끌기 (끌기 기능은 그대로)
+$('#panelHandle').addEventListener('pointerdown', ()=>{ if(isCollapsed()) setCollapsed(false); }, true);
+makeResizer($('#panelHandle'), ()=> $('#bottomPanel').offsetHeight, h=>{ setPanelH(h); setLogH($('#log').offsetHeight); }, 'mvm_panelH');
+const MIN_TERMS_H = 56;   // 검색어 목록 최소 (2줄)
+const MIN_FEED_H = 70;    // 결과 최소
+function setTermsH(h){
+  const body = $('#panelBody').clientHeight;
+  const fixed = $('#tabChat .chatTop').offsetHeight + $('#termHandle').offsetHeight + $('#tabChat .chatForm').offsetHeight;
+  const mx = Math.max(MIN_TERMS_H, body - fixed - MIN_FEED_H);
+  h = Math.round(Math.min(mx, Math.max(MIN_TERMS_H, h)));
+  $('#termBox').style.height = h + 'px';
+  return h;
+}
+// 막대를 아래로 끌면 검색어 목록이 커지고 결과가 작아짐
+makeResizer($('#termHandle'), ()=> $('#termBox').offsetHeight, setTermsH, 'mvm_termsH', +1);
+function restoreHeights(){
+  const ph = parseInt(localStorage.getItem('mvm_panelH'));
+  setPanelH(ph || Math.round(window.innerHeight*0.46));
+  const lh = parseInt(localStorage.getItem('mvm_logH'));
+  setLogH(lh || 180);
+  const th = parseInt(localStorage.getItem('mvm_termsH'));
+  $('#termBox').style.height = (th || 96) + 'px';
+  if(localStorage.getItem('mvm_panelCollapsed')==='1') setCollapsed(true);
+}
+window.addEventListener('resize', ()=>{ if(isCollapsed()) return; setPanelH($('#bottomPanel').offsetHeight); setLogH($('#log').offsetHeight); });
+
+// ---- broadcast-safe mode (substitute image instead of live video) ----
+let broadcastMode = false;
+let substituteImg = localStorage.getItem('mvm_subimg') || null;
+
+function renderSubImgPreview(){
+  const wrap = $('#subImgPreviewWrap');
+  if(substituteImg){
+    $('#subImgPreview').src = substituteImg;
+    wrap.style.display = 'block';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+renderSubImgPreview();
+
+$('#broadcastModeBtn').addEventListener('click', ()=>{
+  broadcastMode = !broadcastMode;
+  $('#broadcastModeBtn').classList.toggle('on', broadcastMode);
+  $('#broadcastModeBtn').textContent = broadcastMode ? '🔴 방송모드 (켜짐)' : '🔴 방송모드';
+  renderGrid();
+});
+
+$('#refreshVideosBtn').addEventListener('click', ()=>{
+  renderGrid();
+  log('영상 전체 새로고침 (등록 목록/설정은 유지됨)');
+});
+
+$('#setSubImgUrlBtn').addEventListener('click', ()=>{
+  const url = $('#subImgUrl').value.trim();
+  if(!url) return;
+  substituteImg = url;
+  localStorage.setItem('mvm_subimg', substituteImg);
+  renderSubImgPreview();
+  if(broadcastMode) renderGrid();
+  $('#subImgUrl').value='';
+});
+
+$('#subImgFileBtn').addEventListener('click', ()=> $('#subImgFileInput').click());
+$('#subImgFileInput').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    substituteImg = reader.result;
+    try{ localStorage.setItem('mvm_subimg', substituteImg); }
+    catch(err){ log('이미지 용량이 너무 커서 저장 실패 — 더 작은 이미지를 써보세요', true); }
+    renderSubImgPreview();
+    if(broadcastMode) renderGrid();
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+});
+
+$('#clearSubImgBtn').addEventListener('click', ()=>{
+  substituteImg = null;
+  localStorage.removeItem('mvm_subimg');
+  renderSubImgPreview();
+  if(broadcastMode) renderGrid();
+});
+
+// ---- bottom panel: tabs ----
+document.querySelectorAll('.tabBtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabPane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('#tab'+btn.dataset.tab[0].toUpperCase()+btn.dataset.tab.slice(1)).classList.add('active');
+    if(typeof setCollapsed==='function' && $('#bottomPanel').classList.contains('collapsed')) setCollapsed(false);
+  });
+});
+
+function extractVideoId(input){
+  input = input.trim();
+  if(/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+  const m = input.match(/(?:v=|youtu\.be\/|live\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function addChannel(videoId){
+  if(channels.find(c=>c.videoId===videoId)) return;
+  const ch = {
+    id: 'c'+Date.now()+Math.random().toString(36).slice(2,6),
+    videoId, name: videoId, liveChatId:null,
+    rateHistory: new Array(24).fill(0).map(()=>({t:Date.now(), v:0})),
+    lastCount:0, lastTs:0, enlarged:false, hot:false,
+    online:null, viewers:null, peakRate:0, peakTime:null,
+    channelId:null, subscribersText:null, startTime:null, handle:null, channelName:null
+  };
+  channels.push(ch);
+  renderGrid();
+  initChatTracking(ch);
+}
+
+function removeChannel(id){
+  const ch = channels.find(c=>c.id===id);
+  if(ch) ignoredIds.add(ch.videoId);
+  channels = channels.filter(c=>c.id!==id);
+  renderGrid();
+}
+
+// 메인 추가칸: 1순위 채널 자동감지 등록(기본값) / 2순위 라이브 URL
+const ADD_PH = {sub:'채널 URL, @핸들, 채널ID', url:'유튜브 라이브 URL 또는 영상ID'};
+(()=>{ let m='sub'; try{ m = localStorage.getItem('mvm_addmode')||'sub'; }catch(e){}
+  if(!ADD_PH[m]) m='sub'; $('#addMode').value=m; $('#addInput').placeholder=ADD_PH[m]; })();
+$('#addMode').addEventListener('change', ()=>{
+  const m=$('#addMode').value; $('#addInput').placeholder=ADD_PH[m];
+  try{ localStorage.setItem('mvm_addmode', m); }catch(e){}
+});
+$('#addBtn').addEventListener('click', ()=>{
+  if($('#addMode').value==='sub'){
+    const t=$('#addInput').value.trim(); if(!t) return;
+    $('#subInput').value=t; $('#addSubBtn').click();   // 설정탭의 "채널 자동감지 등록"과 똑같이 처리
+    $('#addInput').value=''; return;
+  }
+  const v = extractVideoId($('#addInput').value);
+  if(!v){ alert('유효한 유튜브 라이브 URL/ID를 넣어주세요'); return; }
+  addChannel(v);
+  $('#addInput').value='';
+});
+$('#addInput').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#addBtn').click(); });
+
+function infoInnerHTML(ch){
+  const statusDot = ch.online===true ? '🟢 LIVE' : (ch.online===false ? '⚫ OFFLINE' : '· 확인중');
+  const viewerText = ch.viewers!=null ? `👁 ${ch.viewers.toLocaleString('ko-KR')}` : '👁 -';
+  const subsText = ch.subscribersText ? `👤 ${ch.subscribersText}` : '';
+  const peakText = ch.peakTime ? `🔥 ${new Date(ch.peakTime).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})}(${ch.peakRate}/분)` : '🔥 -';
+  const elapsedText = ch.startTime ? `⏱ ${formatElapsed(ch.startTime)}` : '⏱ -';
+  const curRate = ch.rateHistory.at(-1)?.v||0;
+  return `
+    <div class="infohead">
+      <div class="titles">
+        <div class="channelline">${ch.channelName?esc(ch.channelName):'채널명 확인중'}${ch.handle?` <span class="small">${esc(ch.handle)}</span>`:''}</div>
+        <div class="videoline">${esc(ch.name)}</div>
+      </div>
+      <span class="ibtns">
+      <span class="ibtn pinBtn${ch.pinned?' on':''}" title="${ch.pinned?'고정 풀기':'맨 앞에 고정'}">${ch.pinned?ICON.pinOn:ICON.pin}</span>
+      <span class="ibtn refreshOneBtn" title="이 화면만 새로고침 (영상 + 채팅 다시 연결)">${ICON.refresh}</span>
+      <span class="ibtn chatOnlyBtn${ch.chatOnly?' on':''}" title="${ch.chatOnly?'채팅만 보기 끄기':'채팅만 보기 (영상 흐리게)'}">${ICON.chat}</span>
+      <span class="ibtn peekBtn${ch.peekOff?' off':''}" title="${ch.peekOff?'채팅 미리보기 켜기 (확대 시)':'채팅 미리보기 끄기 (확대 시)'}">${ch.peekOff?ICON.noteOff:ICON.note}</span>
+      <span class="ibtn soundBtn${soundId===ch.id?' on':''}" title="${soundId===ch.id?'소리 끄기':'이 화면 소리 듣기'}">${isAudible(ch)?ICON.sound:ICON.mute}</span>
+      <span class="ibtn vidOff${ch.videoOff?' on':''}" title="${ch.videoOff?'화면 켜기':'화면 끄기'}">${ch.videoOff?ICON.play:ICON.power}</span>
+      <span class="close">✕</span>
+      </span>
+    </div>
+    <div class="pulse">${ch.rateHistory.slice(-24).map(s=>`<i data-t="${s.t}" data-v="${s.v}" style="height:${Math.min(100,s.v*8)}%; opacity:${s.v>0?1:0.4}; background:${s.v>=8?'var(--spike)':'var(--muted)'}"></i>`).join('')}</div>
+    <div class="pulseTip mono"></div>
+    <div class="statusbar mono">
+      <div class="srow"><span>${statusDot}</span><span>${viewerText}</span>${subsText?`<span>${subsText}</span>`:''}</div>
+      <div class="srow"><span class="${ch.hot?'hotflag':''}">${peakText}</span><span class="elapsed" data-id="${ch.id}">${elapsedText}</span><span>${curRate}/분</span></div>
+    </div>
+  `;
+}
+
+function bindInfoListeners(info, ch){
+  info.querySelector('.close').addEventListener('click', ()=>{
+    if(!confirm(`"${ch.channelName||ch.name}" 화면을 정말 끌까요?\n(목록에서 제거돼요)`)) return;
+    removeChannel(ch.id);
+  });
+  info.querySelector('.vidOff').addEventListener('click', ()=> toggleVideo(ch));
+  info.querySelector('.chatOnlyBtn').addEventListener('click', ()=> toggleChatOnly(ch));
+  info.querySelector('.refreshOneBtn').addEventListener('click', ()=> refreshOne(ch));
+  info.querySelector('.peekBtn').addEventListener('click', ()=>{ ch.peekOff = !ch.peekOff; updateChatPeeks(); updateInfoPanels(); });
+  info.querySelector('.pinBtn').addEventListener('click', ()=>{ ch.pinned = !ch.pinned; relayout(); });
+  info.querySelector('.soundBtn').addEventListener('click', ()=>{ if(muteAll){ muteAll = false; $('#unmuteAllBtn').style.display = 'none'; } soundId = (soundId===ch.id) ? null : ch.id; applyAudio(); updateInfoPanels(); });
+  info.querySelector('.pulse').addEventListener('click', (e)=>{
+    const pulseEl = e.currentTarget;
+    const rect = pulseEl.getBoundingClientRect();
+    const samples = ch.rateHistory.slice(-24);
+    const idx = Math.min(samples.length-1, Math.max(0, Math.floor((e.clientX-rect.left)/rect.width*samples.length)));
+    const s = samples[idx];
+    const tip = info.querySelector('.pulseTip');
+    tip.textContent = `${new Date(s.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})} · ${s.v}/분`;
+    tip.classList.add('show');
+    clearTimeout(tip._hideTimer);
+    tip._hideTimer = setTimeout(()=> tip.classList.remove('show'), 2000);
+  });
+}
+
+// lightweight refresh: updates stats/graph text only, never touches .tile/iframe (avoids reloading video)
+function updateInfoPanels(){
+  channels.forEach(ch=>{
+    const info = grid.querySelector(`.info[data-id="${ch.id}"]`);
+    if(!info) return;
+    info.innerHTML = infoInnerHTML(ch);
+    bindInfoListeners(info, ch);
+  });
+}
+
+// 화면(영상) 부분 HTML — 방송모드 / 개별 끄기 / 실제 영상
+function videoAreaHTML(ch){
+  if(broadcastMode && substituteImg) return `<img src="${substituteImg}" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+  if(broadcastMode) return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;text-align:center;padding:10px;">방송모드 켜짐 — 설정탭에서<br>대체 이미지를 지정해주세요</div>`;
+  if(ch.videoOff) return `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:12px;">${ICON.power} 화면 꺼짐</div>`;
+  return `<iframe src="https://www.youtube-nocookie.com/embed/${ch.videoId}?autoplay=1&mute=${isAudible(ch)?0:1}&playsinline=1&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+}
+
+// 개별 화면 끄기/켜기 — 그 화면만 바꾸고 다른 영상은 다시 로딩하지 않음 (통계는 계속 갱신)
+function toggleVideo(ch){
+  ch.videoOff = !ch.videoOff;
+  const v = grid.querySelector(`.tile[data-id="${ch.id}"] .vwrap`);
+  if(v) v.innerHTML = videoAreaHTML(ch);
+  updateInfoPanels();
+  log(`${ch.name} 화면 ${ch.videoOff?'끔':'켬'}`);
+}
+
+// 개별 새로고침 — 그 화면의 영상만 다시 불러오고 채팅도 다시 연결 (다른 화면은 그대로)
+function refreshOne(ch){
+  const v = grid.querySelector(`.tile[data-id="${ch.id}"] .vwrap`);
+  if(v) v.innerHTML = videoAreaHTML(ch);
+  if(!ch._reconn){
+    ch._reconn = true; ch._retry = 0; ch.liveChatId = null;
+    Promise.resolve(initChatTracking(ch)).catch(()=>{}).finally(()=>{ ch._reconn = false; updateChatPeek(ch); });
+  }
+  log(`${ch.name} 새로고침`);
+}
+
+// 보이는 순서: 확대 → 고정 → 등록 순서
+function cellOrder(ch, i){ return (ch.enlarged ? -200000 : 0) + (ch.pinned ? -100000 : 0) + i; }
+// 영상을 다시 불러오지 않고 확대/순서/소리만 바꿈
+function relayout(){
+  channels.forEach((ch, i)=>{
+    const t = grid.querySelector(`.tile[data-id="${ch.id}"]`);
+    if(!t){ return; }
+    const cell = t.closest('.cell');
+    cell.classList.toggle('enlarged', !!ch.enlarged);
+    cell.style.order = cellOrder(ch, i);
+  });
+  if(channels.some(ch=> !grid.querySelector(`.tile[data-id="${ch.id}"]`))) return renderGrid();  // 없는 칸이 있으면 전체 다시
+  applyAutoFit(); applyAudio(); updateInfoPanels(); updateChatPeeks();
+}
+// 유튜브 플레이어가 소리 켜기/끄기 명령을 받도록 "듣기 시작" 신호를 보냄
+function ytListen(f, id){
+  try{ f.contentWindow.postMessage(JSON.stringify({event:'listening', id, channel:'widget'}), '*'); }catch(e){}
+}
+grid.addEventListener('load', e=>{
+  const f = e.target;
+  if(f.tagName!=='IFRAME') return;
+  const id = f.closest('.tile')?.dataset.id;
+  ytListen(f, id);
+  setTimeout(()=>{ ytListen(f, id); applyAudio(); }, 1500);
+}, true);
+
+function renderGrid(){
+  grid.style.setProperty('--cols', $('#colSelect').value);
+  grid.classList.toggle('cols1', $('#colSelect').value==='1');
+  grid.innerHTML='';
+  channels.forEach((ch, i)=>{
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (ch.enlarged?' enlarged':'');
+    cell.style.order = cellOrder(ch, i);   // 확대 → 고정 → 나머지 (영상 안 옮기고 보이는 순서만)
+
+    const tile = document.createElement('div');
+    tile.className = 'tile' + (ch.hot?' hot':'') + (ch.chatOnly?' chatOnly':'');
+    tile.dataset.id = ch.id;
+    tile.innerHTML = `
+      <div class="vwrap" style="width:100%;height:100%;">${videoAreaHTML(ch)}</div>
+      <div class="chatPeek${(chatPeekOn && !ch.peekOff)?' on':''}">${chatPeekHTML(ch)}</div>
+      <button class="shrinkBtn" title="축소">${ICON.shrink}</button>
+      <a class="ytlink" href="https://www.youtube.com/watch?v=${ch.videoId}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="유튜브 앱/사이트에서 열기">▶</a>
+    `;
+    tile.addEventListener('click', (e)=>{
+      if(e.target.closest('.ytlink')) return;
+      if(e.target.closest('.shrinkBtn')){ e.stopPropagation(); ch.enlarged = false; relayout(); return; }
+      if(rotation) return; // manual enlarge disabled during rotation
+      if(ch.enlarged) return; // already enlarged: let taps reach the player (play/seek bar) instead of toggling
+      channels.forEach(c=> c.enlarged = (c.id===ch.id));
+      soundId = null;          // 탭해서 확대한 화면 소리가 나오게
+      if(muteAll){ muteAll = false; $('#unmuteAllBtn').style.display = 'none'; }
+      relayout();              // 영상은 다시 불러오지 않고 칸만 바꿈 → 재생 중인 플레이어에 바로 소리 켜기
+      kickAudio();
+    });
+
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.dataset.id = ch.id;
+    info.innerHTML = infoInnerHTML(ch);
+    bindInfoListeners(info, ch);
+
+    cell.appendChild(tile);
+    cell.appendChild(info);
+    grid.appendChild(cell);
+  });
+  const empty = document.createElement('div');
+  empty.className='tile empty';
+  empty.style.order = 9999999;
+  empty.textContent='+ 화면 추가';
+  empty.addEventListener('click', ()=> $('#addInput').focus());
+  if(Native.has || channels.length===0) grid.appendChild(empty);   // PC: 화면이 있으면 '화면 추가'칸 숨김
+  applyAutoFit();
+}
+
+$('#colSelect').addEventListener('change', ()=>{ localStorage.setItem('mvm_cols', $('#colSelect').value); renderGrid(); });
+
+// ---- 화면에 맞춰 자동 크기 (가로 / 세로 따로) ----
+// 열 개수는 설정한 그대로. 16:9 비율 유지. 영상 다시 로딩 안 함.
+//  가로 자동: 창 너비에 맞춤 (끄면 화면 하나 폭 고정, 넘치면 옆으로 스크롤)
+//  세로 자동: 창 높이에 맞춰 줄임 (아래로 안 넘침)
+let fitW = localStorage.getItem('mvm_fitw'); fitW = (fitW===null) ? true : fitW==='1';
+let fitH = localStorage.getItem('mvm_fith'); fitH = (fitH===null) ? localStorage.getItem('mvm_autofit')==='1' : fitH==='1';
+const FIXED_TILE_W = 320; // 가로 자동을 껐을 때 화면 하나 폭(px)
+
+function setGridWidth(w, W){
+  grid.style.width = Math.floor(w) + 'px';
+  grid.style.maxWidth = 'none';
+  grid.style.margin = (w < W) ? '0 auto' : '0';
+}
+function applyAutoFit(){
+  const stage = $('#stage');
+  stage.style.overflowX = fitW ? 'hidden' : 'auto';
+  grid.classList.toggle('fit', fitH);
+  const W = stage.clientWidth - 28;                                   // 좌우 여백 14+14
+  const cols = parseInt($('#colSelect').value) || 2;
+  const gap = 10;
+
+  if(!fitH){
+    grid.classList.remove('tiny');
+    if(fitW){ grid.style.width=''; grid.style.maxWidth=''; grid.style.margin=''; } // 원래대로 창 너비 꽉 차게
+    else setGridWidth(FIXED_TILE_W*cols + gap*(cols-1), W);
+    return;
+  }
+
+  const H = stage.clientHeight - 28 - $('#topbar').offsetHeight - 10; // 위아래 여백 + 상단바 + 간격
+  if(W<=0 || H<=0) return;
+  const cells = channels.reduce((n,c)=> n + ((c.enlarged && cols>1)?4:1), 0) + ((Native.has || channels.length===0) ? 1 : 0); // +1 = "화면 추가"칸 (PC는 화면 있으면 없음)
+  const rows = Math.max(1, Math.ceil(cells/cols));
+  // 정보칸 높이는 폭에 따라 달라지므로 몇 번 재면서 맞춤
+  for(let pass=0; pass<4; pass++){
+    const infoH = (grid.querySelector('.info')?.offsetHeight || 70) + 6;
+    const rowH = (H - gap*(rows-1)) / rows;                   // 한 줄에 쓸 수 있는 높이
+    const tileW = Math.max(60, (rowH - infoH) * 16/9);        // 그 높이에 들어가는 영상 폭
+    let w = tileW*cols + gap*(cols-1);
+    if(fitW) w = Math.min(W, w);                              // 가로 자동이면 창 너비도 안 넘게
+    setGridWidth(w, W);
+    grid.classList.toggle('tiny', (w - gap*(cols-1))/cols < 200); // 화면이 작으면 정보칸 축소
+  }
+}
+const savedCols = localStorage.getItem('mvm_cols');
+if(savedCols) $('#colSelect').value = savedCols;
+$('#fitWToggle').classList.toggle('on', fitW);
+$('#fitHToggle').classList.toggle('on', fitH);
+$('#fitWToggle').addEventListener('click', ()=>{
+  fitW = !fitW; $('#fitWToggle').classList.toggle('on', fitW);
+  localStorage.setItem('mvm_fitw', fitW?'1':'0'); applyAutoFit();
+});
+$('#fitHToggle').addEventListener('click', ()=>{
+  fitH = !fitH; $('#fitHToggle').classList.toggle('on', fitH);
+  localStorage.setItem('mvm_fith', fitH?'1':'0'); applyAutoFit();
+});
+// 창 크기 / 아래 패널 접기·펴기로 화면 크기가 바뀌면 다시 맞춤
+new ResizeObserver(()=> applyAutoFit()).observe($('#stage'));
+
+
+// ---- Chat activity tracking (watch 페이지 + 내부 채팅 엔드포인트, API 키 없음) ----
+// ch.liveChatId 에는 이제 채팅 continuation 토큰이 들어감
+async function initChatTracking(ch){
+  try{
+    const w = await fetchWatch(ch.videoId);
+    if(!w.videoId){ log(`${ch.videoId}: 영상 정보를 찾을 수 없음`, true); return; }
+    applyWatchInfo(ch, w);
+    // 채팅 전용 페이지(팝업 채팅창)에서 받은 토큰을 우선 사용, 실패하면 watch 페이지 토큰
+    try{ const c = await fetchChatCont(ch.videoId); if(c) w.chatCont = c; }catch(e){}
+    if(!w.chatCont){ log(`${ch.name}: 현재 라이브 채팅이 활성화되어 있지 않음`, true); updateInfoPanels(); return; }
+    ch.liveChatId = w.chatCont;
+    ch.lastTs = 0;
+    updateInfoPanels();
+  }catch(err){
+    log(`${ch.videoId}: 정보 가져오기 실패 (${err.message})`, true);
+  }
+}
+
+async function fetchChatCont(videoId){
+  const r = await ytGet(`https://www.youtube.com/live_chat?is_popout=1&v=${videoId}&hl=ko`);
+  const lcr = findKey(extractJson(r.text, DATA_MARKERS), 'liveChatRenderer');
+  if(!lcr) return null;
+  const items = findKey(lcr, 'subMenuItems'); // [1] = 전체 채팅
+  const c0 = lcr.continuations?.[0] || {};
+  return items?.[1]?.continuation?.reloadContinuationData?.continuation
+      || (c0.invalidationContinuationData || c0.timedContinuationData || c0.reloadContinuationData)?.continuation || null;
+}
+
+async function pollChat(ch){
+  if(!ch.liveChatId || ch._polling) return;
+  ch._polling = true;
+  try{
+    const data = await ytPost('live_chat/get_live_chat', {continuation: ch.liveChatId});
+    const lcc = data?.continuationContents?.liveChatContinuation;
+    if(!lcc){
+      log(`${ch.name} 채팅 연결 끊김 (다시 연결 시도)`, true);
+      ch.liveChatId = null;
+      initChatTracking(ch);
+      return;
+    }
+    const c0 = lcc.continuations?.[0] || {};
+    const next = (c0.invalidationContinuationData || c0.timedContinuationData || c0.reloadContinuationData)?.continuation;
+    if(next) ch.liveChatId = next;
+    ch._retry = 0;
+    let count = 0;
+    const msgs = [];
+    (lcc.actions||[]).forEach(a=>{
+      const it = a.addChatItemAction?.item;
+      const r = it && (it.liveChatTextMessageRenderer || it.liveChatPaidMessageRenderer || it.liveChatPaidStickerRenderer || it.liveChatMembershipItemRenderer);
+      if(!r) return;
+      count++;
+      msgs.push({a: textOf(r.authorName), m: msgText(r.message || r.headerSubtext)});
+    });
+    const firstFetch = !ch.lastTs;   // 처음 받은 묶음은 지난 채팅이라 알림은 건너뜀
+    if(!firstFetch) checkAlerts(ch, msgs);
+    ch.recentChat = (ch.recentChat||[]).concat(msgs).slice(-40);
+    updateChatPeek(ch);   // 받자마자 바로 표시
+    const now = Date.now();
+    const elapsedMin = ch.lastTs ? (now-ch.lastTs)/60000 : 1;
+    const ratePerMin = ch.lastTs ? Math.round(count/Math.max(elapsedMin,0.2)) : 0;
+    ch.lastTs = now;
+    ch.rateHistory.push({t:now, v:ratePerMin});
+    if(ch.rateHistory.length>40) ch.rateHistory.shift();
+    if(ratePerMin > (ch.peakRate||0)){ ch.peakRate = ratePerMin; ch.peakTime = now; }
+    const rec = getRec(ch);
+    if(ratePerMin > (rec.peakRate||0)){ rec.peakRate = ratePerMin; rec.peakTime = now; recDirty = true; }
+    const wasHot = ch.hot;
+    ch.hot = ratePerMin >= 8;
+    if(ch.hot && !wasHot){
+      rec.surges.push(now); recDirty = true;
+      log(`${ch.channelName||ch.name} 활동 급증 (${ratePerMin}/분) ▶ 그 순간 보기`, true, momentUrl(ch, now));
+      notify(`🔥 채팅 급증 · ${ch.channelName||ch.name}`, `분당 ${ratePerMin}개`, 'surge:'+ch.id);
+    }
+  }catch(e){
+    log(`${ch.name} 채팅 확인 네트워크 오류: ${e.message}`, true);
+    // 400/403/404 = 토큰이 거절됨 → 새 토큰으로 다시 연결 (3번까지)
+    if([400,403,404].includes(e.status)){
+      ch._retry = (ch._retry||0) + 1;
+      ch.liveChatId = null;
+      if(ch._retry <= 3){ log(`${ch.name} 채팅 다시 연결 시도 (${ch._retry}/3)`); initChatTracking(ch); }
+      else log(`${ch.name} 채팅 연결 실패 — 영상은 계속 보이고 활동량만 꺼짐`, true);
+    }
+  }
+  finally{ ch._polling = false; }
+}
+
+function tick(){
+  channels.forEach(ch=>{ if(ch.liveChatId) pollChat(ch); });
+  setTimeout(()=>{ updateInfoPanels(); updateChatPeeks(); saveRecords(); }, 900);
+}
+let chatPollInterval = parseInt(localStorage.getItem('mvm_chatpoll'))||10;
+function startPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(tick, chatPollInterval*1000);
+}
+startPolling();
+$('#chatPollInput').value = chatPollInterval;
+$('#chatPollInput').addEventListener('change', e=>{
+  chatPollInterval = Math.max(5, parseInt(e.target.value)||10);
+  localStorage.setItem('mvm_chatpoll', chatPollInterval);
+  startPolling();
+  log(`채팅 확인 주기 ${chatPollInterval}초로 변경됨`);
+});
+
+function applyAutoGrid(){
+  if(channels.length<2) return;
+  let hottest = channels.reduce((a,b)=> (b.rateHistory.at(-1)?.v||0) > (a.rateHistory.at(-1)?.v||0) ? b : a, channels[0]);
+  channels.forEach(c=> c.enlarged = (c.id===hottest.id) && (hottest.rateHistory.at(-1)?.v||0) > 0);
+  relayout();
+}
+
+// ---- toggles ----
+function bindToggle(id, onChange){
+  const el = $(id);
+  el.addEventListener('click', ()=>{
+    const on = !el.classList.contains('on');
+    el.classList.toggle('on', on);
+    onChange(on);
+  });
+}
+let autoGridInterval = 10;
+let autoGridTimer = null;
+function startAutoGrid(){
+  stopAutoGrid();
+  applyAutoGrid();
+  autoGridTimer = setInterval(applyAutoGrid, autoGridInterval*1000);
+}
+function stopAutoGrid(){ if(autoGridTimer){ clearInterval(autoGridTimer); autoGridTimer=null; } }
+
+bindToggle('#autoGridToggle', on=>{
+  autoGrid = on;
+  $('#autoGridIntervalRow').style.display = on?'flex':'none';
+  if(on){
+    rotation=false; $('#rotationToggle').classList.remove('on'); $('#rotationIntervalRow').style.display='none'; stopRotation();
+    startAutoGrid();
+  } else stopAutoGrid();
+});
+$('#autoGridInterval').addEventListener('change', e=>{
+  autoGridInterval = Math.max(3, parseInt(e.target.value)||10);
+  if(autoGrid) startAutoGrid();
+});
+bindToggle('#rotationToggle', on=>{
+  rotation = on;
+  $('#rotationIntervalRow').style.display = on?'flex':'none';
+  if(on){ autoGrid=false; $('#autoGridToggle').classList.remove('on'); $('#autoGridIntervalRow').style.display='none'; stopAutoGrid(); startRotation(); } else stopRotation();
+});
+$('#rotationInterval').addEventListener('change', e=>{
+  rotationInterval = Math.max(5, parseInt(e.target.value)||20);
+  if(rotation){ stopRotation(); startRotation(); }
+});
+
+function startRotation(){
+  rotationIdx = 0;
+  stopRotation();
+  rotationTimer = setInterval(()=>{
+    if(channels.length===0) return;
+    channels.forEach((c,i)=> c.enlarged = (i===rotationIdx));
+    rotationIdx = (rotationIdx+1) % channels.length;
+    relayout();
+  }, rotationInterval*1000);
+}
+function stopRotation(){ if(rotationTimer){ clearInterval(rotationTimer); rotationTimer=null; } }
+
+// ---- log ----
+let logRows = [];
+// kind: true/'spike' = 주황(급증·오류), 'kw' = 보라(키워드/사용자). href 가 있으면 그 줄을 누르면 해당 순간으로 이동
+var logUnread = 0;   // var: 위쪽 코드에서 log() 를 먼저 불러도 오류 안 나게
+function log(msg, kind=false, href=null){
+  const t = new Date().toLocaleTimeString('ko-KR',{hour12:false});
+  logRows.push([t, msg, href||'']);
+  const div = document.createElement('div');
+  div.className = 'entry' + (kind==='kw' ? ' kw' : (kind ? ' spike' : ''));
+  const ts = document.createElement('span'); ts.className='t mono'; ts.textContent = t;
+  div.appendChild(ts);
+  if(href){
+    const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = msg;
+    div.appendChild(a);
+  } else div.appendChild(document.createTextNode(msg));   // 채팅 내용이 HTML 로 실행되지 않게 글자로만 넣음
+  logEl.prepend(div);
+  if(kind && !$('#tabLog').classList.contains('active')){ logUnread++; $('#logBadge').textContent = logUnread>99?'99+':logUnread; }
+  while(logEl.children.length > 500) logEl.lastElementChild.remove();
+}
+$('#exportLogBtn').addEventListener('click', ()=>{
+  const csv = '\uFEFFtime,message,link\n'+logRows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  saveTextFile(`multiview-log-${Date.now()}.csv`, csv, 'text/csv');
+});
+
+
+// ---- presets (favorites) ----
+function getPresets(){ return JSON.parse(localStorage.getItem('mvm_presets')||'{}'); }
+function savePresets(p){ localStorage.setItem('mvm_presets', JSON.stringify(p)); }
+
+function renderPresets(){
+  const presets = getPresets();
+  const list = $('#presetList');
+  list.innerHTML='';
+  Object.keys(presets).forEach(name=>{
+    const row = document.createElement('div');
+    row.className='preset';
+    row.innerHTML = `<span>${name} (${presets[name].length})</span><button data-name="${name}" class="loadP">불러오기</button><button data-name="${name}" class="delP">삭제</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('.loadP').forEach(b=> b.addEventListener('click', ()=>{
+    const ids = getPresets()[b.dataset.name] || [];
+    channels = [];
+    renderGrid();
+    ids.forEach(v=> addChannel(v));
+  }));
+  list.querySelectorAll('.delP').forEach(b=> b.addEventListener('click', ()=>{
+    const p = getPresets(); delete p[b.dataset.name]; savePresets(p); renderPresets();
+  }));
+}
+$('#savePresetBtn').addEventListener('click', ()=>{
+  const name = $('#presetName').value.trim();
+  if(!name || channels.length===0) return;
+  const p = getPresets();
+  p[name] = channels.map(c=>c.videoId);
+  savePresets(p);
+  $('#presetName').value='';
+  renderPresets();
+});
+
+// ---- keyword/hashtag search auto-add ----
+let searchTerms = JSON.parse(localStorage.getItem('mvm_terms')||'[]');
+let ignoredIds = new Set();
+let searchIntervalMin = 0;
+let searchTimer = null;
+
+function saveTerms(){ localStorage.setItem('mvm_terms', JSON.stringify(searchTerms)); }
+
+function renderTerms(){
+  const list = $('#termList');
+  list.innerHTML='';
+  searchTerms.forEach(term=>{
+    const row = document.createElement('div');
+    row.className='preset';
+    row.innerHTML = `<span>${term}</span><button data-term="${term}" class="delTerm">✕</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('.delTerm').forEach(b=> b.addEventListener('click', ()=>{
+    searchTerms = searchTerms.filter(t=>t!==b.dataset.term);
+    saveTerms(); renderTerms();
+  }));
+}
+
+$('#addTermBtn').addEventListener('click', ()=>{
+  // 쉼표로 여러 개 넣으면 각각 따로 검색
+  const vs = termParts($('#searchTermInput').value).filter(v=> !searchTerms.includes(v));
+  if(!vs.length){ $('#searchTermInput').value=''; return; }
+  searchTerms.push(...vs);
+  saveTerms(); renderTerms();
+  $('#searchTermInput').value='';
+});
+$('#searchTermInput').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#addTermBtn').click(); });
+
+async function searchLiveByTerm(term){
+  try{
+    // sp=EgJAAQ== : 유튜브 검색 필터 "실시간"
+    const r = await ytGet(`https://www.youtube.com/results?search_query=${encodeURIComponent(term)}&sp=EgJAAQ%253D%253D&hl=ko&gl=KR`);
+    const data = extractJson(r.text, DATA_MARKERS);
+    const isLiveR = v => (v.badges||[]).some(b=>/LIVE/.test(b.metadataBadgeRenderer?.style||''))
+      || (v.thumbnailOverlays||[]).some(o=>o.thumbnailOverlayTimeStatusRenderer?.style==='LIVE')
+      || !v.lengthText;
+    const top = findAllKey(data, 'videoRenderer', 40)
+      .filter(v=>v && v.videoId && isLiveR(v))
+      .map(v=>({videoId:v.videoId, viewers:parseKoCount(textOf(v.viewCountText))||0}))
+      .sort((a,b)=>b.viewers-a.viewers)
+      .slice(0,5);
+    let added = 0;
+    top.forEach(item=>{
+      const vid = item.videoId;
+      if(!vid || ignoredIds.has(vid) || channels.find(c=>c.videoId===vid)) return;
+      addChannel(vid);
+      added++;
+    });
+    log(`"${term}" 검색 → 새 라이브 ${added}개 추가`);
+  }catch(e){
+    log(`"${term}" 검색 실패`, true);
+  }
+}
+
+async function runSearch(){
+  if(searchTerms.length===0){ log('등록된 검색어/해시태그가 없음', true); return; }
+  for(const term of searchTerms){ await searchLiveByTerm(term); }
+}
+
+$('#searchNowBtn').addEventListener('click', runSearch);
+
+// ---- channel subscription auto-detect (cheap end-check + gated live-check) ----
+let subs = JSON.parse(localStorage.getItem('mvm_subs')||'[]'); // {channelId, label, live:bool}
+let monitorIntervalMin = 0;
+let monitorTimer = null;
+let endCheckTimer = null;
+
+function saveSubs(){ localStorage.setItem('mvm_subs', JSON.stringify(subs)); }
+
+function renderSubs(){
+  const list = $('#subList');
+  list.innerHTML='';
+  subs.forEach(s=>{
+    const row = document.createElement('div');
+    row.className='preset';
+    row.innerHTML = `<span class="subLabel" data-cid="${s.channelId}" style="cursor:pointer;">${s.label} ${s.live?'🟢':'⚪'}</span><button data-cid="${s.channelId}" class="delSub">✕</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('.subLabel').forEach(el=> el.addEventListener('click', async ()=>{
+    const sub = subs.find(s=>s.channelId===el.dataset.cid);
+    if(!sub) return;
+    el.textContent = sub.label+' 확인중...';
+    await checkSubLive(sub);
+  }));
+  list.querySelectorAll('.delSub').forEach(b=> b.addEventListener('click', ()=>{
+    const sub = subs.find(s=>s.channelId===b.dataset.cid);
+    if(!confirm(`"${sub?sub.label:'이 채널'}" 을(를) 등록 목록에서 삭제할까요?`)) return;
+    subs = subs.filter(s=>s.channelId!==b.dataset.cid);
+    saveSubs(); renderSubs();
+  }));
+}
+
+async function readChannelPage(path){
+  try{
+    const r = await ytGet('https://www.youtube.com'+path+'?hl=ko');
+    const md = findKey(extractJson(r.text, DATA_MARKERS), 'channelMetadataRenderer');
+    if(md && md.externalId) return {channelId:md.externalId, label:md.title||md.externalId};
+    const m = r.text.match(/"externalId":"(UC[a-zA-Z0-9_-]{22})"/);
+    return m ? {channelId:m[1], label:m[1]} : null;
+  }catch(e){ return null; } // 404 등 → 다음 방법 시도
+}
+
+async function resolveChannel(input){
+  input = input.trim().split(/[?#]/)[0].replace(/\/$/,'');
+  const safeDec = s=>{ try{ return decodeURIComponent(s); }catch(e){ return s; } };
+  const m = input.match(/(UC[a-zA-Z0-9_-]{22})/);
+  if(m) return (await readChannelPage(`/channel/${m[1]}`)) || {channelId:m[1], label:m[1]};
+
+  let slug = input.replace(/^https?:\/\/(www\.|m\.)?youtube\.com\//,'').replace(/^@/,'');
+  if(!slug) return null;
+  const legacy = slug.match(/^(c|user)\/([^/]+)/);
+  if(legacy){
+    const info = await readChannelPage(`/${legacy[1]}/${encodeURIComponent(safeDec(legacy[2]))}`);
+    if(info) return info;
+    slug = legacy[2];
+  }
+  slug = safeDec(slug.split('/')[0]);
+
+  // @핸들로 먼저 시도
+  const byHandle = await readChannelPage('/@'+encodeURIComponent(slug));
+  if(byHandle) return byHandle;
+
+  // 이름으로 채널 검색 (sp=EgIQAg== : 채널 필터)
+  const r = await ytGet(`https://www.youtube.com/results?search_query=${encodeURIComponent(slug)}&sp=EgIQAg%253D%253D&hl=ko`);
+  const cr = findKey(extractJson(r.text, DATA_MARKERS), 'channelRenderer');
+  return cr && cr.channelId ? {channelId:cr.channelId, label:textOf(cr.title)||cr.channelId} : null;
+}
+
+$('#addSubBtn').addEventListener('click', async ()=>{
+  const v = $('#subInput').value.trim();
+  if(!v) return;
+  let info;
+  try{ info = await resolveChannel(v); }
+  catch(e){ log(`채널 조회 오류: ${e.message}`, true); return; }
+  if(!info){ log('채널을 찾을 수 없음: '+v, true); return; }
+  if(subs.find(s=>s.channelId===info.channelId)){ log(info.label+' 이미 등록됨'); return; }
+  subs.push({channelId:info.channelId, label:info.label, live:false});
+  saveSubs(); renderSubs();
+  $('#subInput').value='';
+  log(info.label+' 등록됨 — 다음 확인 주기에 라이브 여부 체크');
+});
+
+
+async function checkSubLive(sub){
+  try{
+    // 채널/live 주소: 방송 중이면 그 라이브의 watch 페이지가 열림
+    const r = await ytGet(`https://www.youtube.com/channel/${sub.channelId}/live?hl=ko`);
+    const player = extractJson(r.text, PLAYER_MARKERS);
+    const vd = player?.videoDetails;
+    const lbd = player?.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
+    const vid = vd?.videoId;
+    const isLive = !!(vid && (vd.isLive || lbd?.isLiveNow) && (!vd.channelId || vd.channelId===sub.channelId));
+
+    if(isLive){
+      sub.live = true;
+      if(!channels.find(c=>c.videoId===vid)){
+        addChannel(vid);
+        const ch = channels.find(c=>c.videoId===vid);
+        if(ch) ch.subId = sub.channelId;
+        log(`${sub.label} 방송 시작 감지 → 자동 추가`);
+      }
+    } else {
+      sub.live = false;
+    }
+    saveSubs(); renderSubs();
+  }catch(e){ log(`${sub.label} 확인 실패: ${e.message}`, true); renderSubs(); }
+}
+
+async function runMonitor(){
+  const offline = subs.filter(s=>!s.live);
+  for(const s of offline){ await checkSubLive(s); }
+}
+
+$('#checkAllBtn').addEventListener('click', async ()=>{
+  if(subs.length===0){ log('등록된 채널이 없음', true); return; }
+  $('#checkAllBtn').textContent = '📡 확인중...';
+  $('#checkAllBtn').disabled = true;
+  for(const s of subs){ await checkSubLive(s); }
+  $('#checkAllBtn').textContent = '📡 전체 확인';
+  $('#checkAllBtn').disabled = false;
+  log('전체 채널 확인 완료');
+});
+
+$('#monitorIntervalSelect').addEventListener('change', e=>{
+  monitorIntervalMin = parseInt(e.target.value)||0;
+  if(monitorTimer){ clearInterval(monitorTimer); monitorTimer=null; }
+  if(monitorIntervalMin>0){
+    runMonitor();
+    monitorTimer = setInterval(runMonitor, monitorIntervalMin*60000);
+    log(`채널 자동감지 ${monitorIntervalMin}분 주기로 시작`);
+  }
+});
+
+// ---- 새로고침 옆 빠른 설정: 설정탭 값과 항상 같이 움직임 ----
+$('#qCols').innerHTML = $('#colSelect').innerHTML;
+$('#qMon').innerHTML = $('#monitorIntervalSelect').innerHTML;
+function syncQuick(){
+  $('#qCols').value = $('#colSelect').value;
+  $('#qMon').value = $('#monitorIntervalSelect').value;
+  $('#qFitW').classList.toggle('on', fitW);
+  $('#qFitH').classList.toggle('on', fitH);
+}
+$('#qCols').addEventListener('change', ()=>{ $('#colSelect').value=$('#qCols').value; $('#colSelect').dispatchEvent(new Event('change')); });
+$('#qMon').addEventListener('change', ()=>{ $('#monitorIntervalSelect').value=$('#qMon').value; $('#monitorIntervalSelect').dispatchEvent(new Event('change')); });
+$('#qFitW').addEventListener('click', ()=> $('#fitWToggle').click());
+$('#qFitH').addEventListener('click', ()=> $('#fitHToggle').click());
+['#colSelect','#monitorIntervalSelect'].forEach(q=> $(q).addEventListener('change', syncQuick));
+['#fitWToggle','#fitHToggle'].forEach(q=> $(q).addEventListener('click', syncQuick));
+syncQuick();
+
+// end-detection + 시청자/구독자 갱신: 각 영상의 watch 페이지를 읽음 (API 키 없음)
+async function checkEnded(){
+  if(channels.length===0) return;
+  try{
+    const results = await Promise.all(channels.map(async c=>{
+      try{ return [c, await fetchWatch(c.videoId)]; }catch(e){ return [c, null]; }
+    }));
+    let endedAny = false;
+    results.forEach(([c, w])=>{
+      if(!w) return; // 네트워크 오류면 이번엔 건너뜀 (실수로 제거하지 않게)
+      if(w.ended || w.playable==='ERROR'){
+        log(`${c.name} 방송 종료 감지 → 자동 제거`);
+        const sub = subs.find(s=>s.channelId===c.subId);
+        if(sub){ sub.live=false; }
+        channels = channels.filter(x=>x!==c);
+        endedAny = true;
+        return;
+      }
+      applyWatchInfo(c, w);
+      if(c.online){
+        const sub = subs.find(s=>s.channelId===c.subId);
+        if(sub) sub.live = true;
+        if(!c.liveChatId && w.chatCont){ c.liveChatId = w.chatCont; c.lastTs = 0; } // 채팅 끊겼던 경우 재연결
+      }
+    });
+    saveSubs(); renderSubs();
+    if(endedAny) renderGrid(); else updateInfoPanels();
+  }catch(e){ log(`상태 확인 오류: ${e.message}`, true); }
+}
+endCheckTimer = setInterval(checkEnded, 60000);
+
+function updateElapsedTicker(){
+  document.querySelectorAll('.elapsed').forEach(el=>{
+    const ch = channels.find(c=>c.id===el.dataset.id);
+    if(ch && ch.startTime) el.textContent = '⏱ '+formatElapsed(ch.startTime);
+  });
+}
+setInterval(updateElapsedTicker, 1000);
+
+// ---- settings backup / restore ----
+$('#exportSettingsBtn').addEventListener('click', ()=>{
+  const backup = {
+    subs: JSON.parse(localStorage.getItem('mvm_subs')||'[]'),
+    terms: JSON.parse(localStorage.getItem('mvm_terms')||'[]'),
+    presets: JSON.parse(localStorage.getItem('mvm_presets')||'{}'),
+    chatTerms: chatTerms.map(({t,type,alarm})=>({t,type,alarm})),
+    // 테마·화면 설정도 같이 (새 창/새 폰으로 옮길 때 그대로)
+    ui: Object.fromEntries(UI_KEYS.map(k=>[k, localStorage.getItem(k)]).filter(([,v])=> v!==null))
+  };
+  saveTextFile(`multiview-settings-${Date.now()}.json`, JSON.stringify(backup, null, 2), 'application/json');
+});
+
+$('#importSettingsBtn').addEventListener('click', ()=> $('#importFileInput').click());
+// 백업에 같이 넣는 테마·화면 설정 항목
+const UI_KEYS = ['mvm_listH_termList','mvm_listH_presetList','mvm_listH_coList','mvm_listH_vList','mvm_listH_clipRecent','mvm_listH_chatLogs','mvm_clipRulesH','mvm_addmode','mvm_theme','mvm_cols','mvm_fitw','mvm_fith','mvm_peeklines','mvm_chatonlylines','mvm_blur','mvm_peekfont','mvm_chatonlyfont','mvm_chatpoll','mvm_chatpeek','mvm_notify','mvm_chatnotify','mvm_panelH','mvm_termsH'];
+// 설정 백업 JSON 적용 (파일 선택 / 앱 업데이트 후 자동 복원 공용)
+function applyBackupText(text){
+  try{
+    const data = JSON.parse(text);
+    if(data.subs){ subs = data.subs; saveSubs(); renderSubs(); }
+    if(data.terms){ searchTerms = data.terms; saveTerms(); renderTerms(); }
+    if(data.presets){ savePresets(data.presets); renderPresets(); }
+    if(data.ui && typeof data.ui==='object'){
+      UI_KEYS.forEach(k=>{ if(data.ui[k]!=null) localStorage.setItem(k, data.ui[k]); });
+      log('테마·화면 설정도 복원했어요 — 잠시 후 화면을 새로 고쳐요');
+      setTimeout(()=> location.reload(), 1200);
+    }
+    if(Array.isArray(data.chatTerms)){ chatTerms = data.chatTerms; saveChatTerms(); }
+    else if(Array.isArray(data.keywords) || Array.isArray(data.alertUsers)){   // 예전 백업 파일
+      (data.keywords||[]).forEach(t=>{ if(!chatTerms.some(v=>v.t===t && v.type==='msg')) chatTerms.push({t, type:'msg', alarm:true}); });
+      (data.alertUsers||[]).forEach(t=>{ if(!chatTerms.some(v=>v.t===t && v.type==='user')) chatTerms.push({t, type:'user', alarm:true}); });
+      saveChatTerms();
+    }
+    log('설정 파일에서 복원 완료');
+    return true;
+  }catch(err){ log('설정 파일을 읽을 수 없음 (형식 오류)', true); return false; }
+}
+window.applyBackupText = applyBackupText;
+
+$('#importFileInput').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=> applyBackupText(reader.result);
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ---- app info / user approval (Android 앱에서만 표시) ----
+if(Native.has){
+  Native.call({type:'appInfo'}).then(r=>{
+    $('#appInfoSec').style.display = 'block';
+    const upd = r.htmlUpdated ? new Date(r.htmlUpdated).toLocaleString('ko-KR',{hour12:false}) : '-';
+    $('#appInfoText').innerHTML =
+      `사용자 ID: ${r.userId||'-'}<br>이름: ${r.name||'-'}<br>앱 버전: ${r.version}<br>화면: ${r.htmlSource} (마지막 업데이트 ${upd})`
+      + (r.n!==undefined && r.n!=='' ? `<div style="text-align:right;opacity:.45;">${r.n}</div>` : '');
+  });
+  $('#shareIdBtn').addEventListener('click', ()=> NativeBridge.postMessage(JSON.stringify({type:'shareId'})));
+}
+
+renderTerms();
+renderSubs();
+renderPresets();
+renderGrid();
+renderChatTerms();
+restoreHeights();
+log('모니터 시작됨');
+</script>
+</body>
+</html>
