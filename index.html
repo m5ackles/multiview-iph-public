@@ -797,7 +797,28 @@ async function httpReq(url, method='GET', headers={}, body=null){
 const WEB_PROXY_URL = 'https://rapid-mouse-e472multiview-proxy.honjap.workers.dev';
 // ▲▲ 여기까지 ▲▲
 const WEB_PROXY = !Native.has && !LOCAL_PROXY && /^https?:$/.test(location.protocol) && !!WEB_PROXY_URL;
-async function webProxy(req, again){
+// 유튜브가 같은 서버 주소에서 한꺼번에 많이 오면 429(너무 많은 요청)로 막음 → 하나씩 간격 두고 보내고, 막히면 잠시 쉼
+let webCoolUntil = 0, webCoolMin = 0, webChain = Promise.resolve(), webLast = 0;
+const WEB_GAP_MS = 800;
+function webProxy(req, again){
+  if(Date.now() < webCoolUntil) return Promise.resolve({status:429, url:req.url, text:'잠시 쉬는 중'});
+  const job = webChain.then(async ()=>{
+    const wait = webLast + WEB_GAP_MS - Date.now(); if(wait > 0) await new Promise(r=>setTimeout(r, wait));
+    webLast = Date.now();
+    if(Date.now() < webCoolUntil) return {status:429, url:req.url, text:'잠시 쉬는 중'};
+    const r = await webProxyOnce(req, again);
+    if(r.status === 429){
+      webCoolMin = Math.min(15, webCoolMin ? webCoolMin*2 : 3);
+      webCoolUntil = Date.now() + webCoolMin*60000;
+      log(`⏸ 유튜브가 요청이 많다고 잠시 막았어요(429) — ${webCoolMin}분 쉬었다가 자동으로 다시 확인해요`, true);
+      setTimeout(()=>{ log('▶ 다시 확인 시작'); runMonitor(); }, webCoolMin*60000 + 2000);
+    } else if(r.status > 0) webCoolMin = 0;
+    return r;
+  });
+  webChain = job.catch(()=>{});
+  return job;
+}
+async function webProxyOnce(req, again){
   let key = ''; try{ key = localStorage.getItem('mvWebKey') || ''; }catch(e){}
   let r;
   try{
@@ -806,7 +827,7 @@ async function webProxy(req, again){
   }catch(e){ return {status:-1, url:req.url, text:'워커 연결 실패 (주소 확인 · 하루 무료 한도 초과일 수도): '+e.message}; }
   if(r.status === 401 && !again){   // 접속 비밀번호 (워커에 MV_KEY 를 정했을 때만)
     const k = prompt(key ? '접속 비밀번호가 틀렸어요. 다시 입력하세요' : '접속 비밀번호를 입력하세요');
-    if(k){ try{ localStorage.setItem('mvWebKey', k.trim()); }catch(e){} return webProxy(req, true); }
+    if(k){ try{ localStorage.setItem('mvWebKey', k.trim()); }catch(e){} return webProxyOnce(req, true); }
   }
   const st = parseInt(r.headers.get('X-Yt-Status'));
   if(!st) return {status:-1, url:req.url, text:'워커 응답 오류 HTTP '+r.status+' '+(await r.text()).slice(0,80)};
@@ -1890,6 +1911,7 @@ async function pollChat(ch){
 }
 
 function tick(){
+  if(webCoolUntil > Date.now()) return;   // 유튜브가 잠시 막은 동안은 쉼 (웹 버전만)
   channels.forEach(ch=>{ if(ch.liveChatId) pollChat(ch); });
   setTimeout(()=>{ updateInfoPanels(); updateChatPeeks(); saveRecords(); }, 900);
 }
@@ -2093,6 +2115,7 @@ $('#searchNowBtn').addEventListener('click', runSearch);
 
 // ---- channel subscription auto-detect (cheap end-check + gated live-check) ----
 let subs = JSON.parse(localStorage.getItem('mvm_subs')||'[]'); // {channelId, label, live:bool}
+subs.forEach(s=> s.live = false);   // 새로 열면 화면에 띄운 방송이 없으니 전부 다시 확인 대상으로
 let monitorIntervalMin = 0;
 let monitorTimer = null;
 let endCheckTimer = null;
@@ -2200,14 +2223,14 @@ async function checkSubLive(sub){
 
 async function runMonitor(){
   const offline = subs.filter(s=>!s.live);
-  for(const s of offline){ await checkSubLive(s); }
+  for(const s of offline){ if(webCoolUntil > Date.now()) break; await checkSubLive(s); }
 }
 
 $('#checkAllBtn').addEventListener('click', async ()=>{
   if(subs.length===0){ log('등록된 채널이 없음', true); return; }
   $('#checkAllBtn').textContent = '📡 확인중...';
   $('#checkAllBtn').disabled = true;
-  for(const s of subs){ await checkSubLive(s); }
+  for(const s of subs){ if(webCoolUntil > Date.now()) break; await checkSubLive(s); }
   $('#checkAllBtn').textContent = '📡 전체 확인';
   $('#checkAllBtn').disabled = false;
   log('전체 채널 확인 완료');
@@ -2215,6 +2238,7 @@ $('#checkAllBtn').addEventListener('click', async ()=>{
 
 $('#monitorIntervalSelect').addEventListener('change', e=>{
   monitorIntervalMin = parseInt(e.target.value)||0;
+  localStorage.setItem('mvm_monitor', monitorIntervalMin);   // 새로고침해도 자동감지 주기 유지
   if(monitorTimer){ clearInterval(monitorTimer); monitorTimer=null; }
   if(monitorIntervalMin>0){
     runMonitor();
@@ -2234,6 +2258,13 @@ function syncQuick(){
 }
 $('#qCols').addEventListener('change', ()=>{ $('#colSelect').value=$('#qCols').value; $('#colSelect').dispatchEvent(new Event('change')); });
 $('#qMon').addEventListener('change', ()=>{ $('#monitorIntervalSelect').value=$('#qMon').value; $('#monitorIntervalSelect').dispatchEvent(new Event('change')); });
+// 시작할 때: 저장해 둔 자동감지 주기 되살리기 + 등록 채널 한 번 확인해서 방송 중인 건 바로 띄움
+setTimeout(()=>{
+  const m = localStorage.getItem('mvm_monitor');
+  if(m && m!=='0' && $('#monitorIntervalSelect').querySelector(`option[value="${m}"]`)){
+    $('#monitorIntervalSelect').value = m; $('#monitorIntervalSelect').dispatchEvent(new Event('change')); syncQuick();
+  } else if(subs.length){ log('등록 채널 방송 여부 확인 중…'); runMonitor(); }
+}, 800);
 $('#qFitW').addEventListener('click', ()=> $('#fitWToggle').click());
 $('#qFitH').addEventListener('click', ()=> $('#fitHToggle').click());
 ['#colSelect','#monitorIntervalSelect'].forEach(q=> $(q).addEventListener('change', syncQuick));
@@ -2242,7 +2273,7 @@ syncQuick();
 
 // end-detection + 시청자/구독자 갱신: 각 영상의 watch 페이지를 읽음 (API 키 없음)
 async function checkEnded(){
-  if(channels.length===0) return;
+  if(channels.length===0 || webCoolUntil > Date.now()) return;
   try{
     const results = await Promise.all(channels.map(async c=>{
       try{ return [c, await fetchWatch(c.videoId)]; }catch(e){ return [c, null]; }
@@ -2294,7 +2325,7 @@ $('#exportSettingsBtn').addEventListener('click', ()=>{
 
 $('#importSettingsBtn').addEventListener('click', ()=> $('#importFileInput').click());
 // 백업에 같이 넣는 테마·화면 설정 항목
-const UI_KEYS = ['mvm_listH_termList','mvm_listH_presetList','mvm_listH_coList','mvm_listH_vList','mvm_listH_clipRecent','mvm_listH_chatLogs','mvm_clipRulesH','mvm_addmode','mvm_theme','mvm_cols','mvm_fitw','mvm_fith','mvm_peeklines','mvm_chatonlylines','mvm_blur','mvm_peekfont','mvm_chatonlyfont','mvm_chatpoll','mvm_chatpeek','mvm_notify','mvm_chatnotify','mvm_panelH','mvm_termsH'];
+const UI_KEYS = ['mvm_listH_termList','mvm_listH_presetList','mvm_listH_coList','mvm_listH_vList','mvm_listH_clipRecent','mvm_listH_chatLogs','mvm_clipRulesH','mvm_addmode','mvm_theme','mvm_cols','mvm_fitw','mvm_fith','mvm_peeklines','mvm_chatonlylines','mvm_blur','mvm_peekfont','mvm_chatonlyfont','mvm_chatpoll','mvm_monitor','mvm_chatpeek','mvm_notify','mvm_chatnotify','mvm_panelH','mvm_termsH'];
 // 설정 백업 JSON 적용 (파일 선택 / 앱 업데이트 후 자동 복원 공용)
 function applyBackupText(text){
   try{
