@@ -286,6 +286,65 @@
   .term .tCnt{flex:0 0 auto; font-size:10.5px; color:var(--muted);}
   .term label.bell{flex:0 0 auto; display:flex; align-items:center; gap:3px; font-size:11px; color:var(--muted); cursor:pointer;}
   .term label.bell input{accent-color:var(--signal); margin:0;}
+  /* 인기단어 탭 */
+  .wTop{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); flex:0 0 auto;}
+  .wTop select{max-width:220px;}
+  .wRange{display:flex; align-items:center; gap:8px; flex:1 1 220px; min-width:180px;}
+  .wRange span{font-size:12px; font-weight:700; color:var(--spike); white-space:nowrap; min-width:118px;}
+  .wRange input{flex:1; accent-color:var(--spike);}
+  .wOpt{font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer;}
+  #wList{flex:1; min-height:60px; overflow:auto; padding:6px 14px; display:flex; flex-direction:column; gap:3px;}
+  .wRow{display:grid; grid-template-columns:26px minmax(70px,170px) 1fr 56px 44px; align-items:center; gap:8px; padding:5px 6px; border-radius:8px; cursor:pointer; border:1px solid transparent;}
+  .wRow:hover, .wRow.sel{background:var(--panel2); border-color:var(--line2);}
+  .wRank{font-weight:800; color:var(--muted); text-align:center; font-size:13px;}
+  .wRow:nth-child(-n+3) .wRank{color:var(--spike);}
+  .wWord{font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .wBar{height:9px; background:var(--panel2); border-radius:6px; overflow:hidden;}
+  .wBar i{display:block; height:100%; background:var(--signal); border-radius:6px; transition:width .4s;}
+  .wRow:first-child .wBar i{background:var(--spike);}
+  .wCnt{text-align:right; font-variant-numeric:tabular-nums; font-size:12.5px;}
+  .wDelta{font-size:11px; font-weight:700; text-align:right;}
+  .wDelta.up{color:var(--signal);} .wDelta.down{color:var(--danger);} .wDelta.new{color:var(--spike);} .wDelta.same{color:var(--muted2);}
+  #wDetail{flex:0 0 auto; max-height:40%; overflow:auto; border-top:1px solid var(--line); padding:0 14px; display:none;}
+  #wDetail.on{display:block; padding:8px 14px;}
+  .wdHead{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:6px; font-size:12.5px;}
+  .wdHead b{color:var(--spike); white-space:nowrap;}
+  .wdHead button, .wdHead .small{white-space:nowrap;}
+  .wdMsg{font-size:12px; padding:3px 0; border-bottom:1px dashed var(--line); line-height:1.45;}
+  .wdMsg .t{color:var(--muted2); margin-right:6px; font-variant-numeric:tabular-nums;}
+  .wdMsg .c{color:var(--muted); margin-right:6px;}
+  .wdMsg mark{background:transparent; color:var(--spike); font-weight:700;}
+  .wFoot{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:6px 14px 8px; border-top:1px solid var(--line); flex:0 0 auto;}
+  .wFoot input{flex:1 1 200px; min-width:150px; font-size:12px;}
+  @media (max-width:600px){ .wRow{grid-template-columns:22px minmax(60px,1fr) 70px 46px 38px;}
+    .wTop select{flex:1 1 auto; max-width:none;} .wRange{flex:1 1 100%; min-width:0;} .wRange span{min-width:96px;} }
+  /* 방송 화면 오른쪽 위 인기단어 (≡ 버튼) */
+  .wOver{position:absolute; top:7px; right:9px; z-index:4; pointer-events:none; display:none; color:#fff; font-size:12px; line-height:1.45;
+    max-width:62%; text-align:right;}
+  .wOver.on{display:block;}
+  .wOver .h{font-size:10.5px; color:#F5A623; font-weight:700; pointer-events:auto; cursor:pointer; white-space:nowrap;}
+  .wOver .h:hover{text-decoration:underline;}
+  .wOver .r{color:#c9d1d9; font-weight:800; margin-right:4px;}
+  .wOver .w{font-weight:700;}
+  .wOver .c{color:#9fc2e7; margin-left:5px; font-size:11px; font-variant-numeric:tabular-nums;}
+  .wOver .up{color:#3ED598; font-size:10px; margin-left:3px;} .wOver .dn{color:#ff8a8d; font-size:10px; margin-left:3px;} .wOver .nw{color:#F5A623; font-size:10px; margin-left:3px;}
+  .wOver .wr{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .wOver .h + .wr .w{color:#FFD27A;}
+  .wOver.a, .wOver.c, .wOver.d{text-shadow:0 0 2px #000, 0 0 2px #000, 1px 1px 3px rgba(0,0,0,.9);}
+  .wOver.b{width:44%; max-width:210px; text-align:left; background:rgba(10,12,16,.55); backdrop-filter:blur(3px); border:1px solid rgba(255,255,255,.08); border-radius:9px; padding:5px 8px;}
+  .wOver.b .h{display:flex; justify-content:space-between;} .wOver.b .h span{color:#8b95a1; font-weight:500;}
+  .wOver.b .wr{display:grid; grid-template-columns:14px 1fr auto; gap:5px; align-items:center;}
+  .wOver.b .r{text-align:center; margin:0; font-size:10.5px;}
+  .wOver.b .w{position:relative; z-index:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .wOver.b .w i{position:absolute; left:-2px; top:3px; bottom:3px; background:rgba(62,213,152,.30); border-radius:3px; z-index:-1;}
+  .wOver.b .h + .wr .w i{background:rgba(245,166,35,.40);}
+  .wOver.c .wr{position:relative; padding-bottom:3px;}
+  .wOver.c .wr i{position:absolute; right:0; bottom:1px; height:3px; background:#3ED598; border-radius:2px; box-shadow:0 0 3px rgba(0,0,0,.9);}
+  .wOver.c .h + .wr i{background:#F5A623;}
+  .wOver.d{max-width:78%; font-size:11.5px; white-space:normal; line-height:1.5;}
+  .wOver.d .h{display:inline; margin-right:4px;}
+  .wOver.d .sep{color:#8b95a1; margin:0 4px;}
+  .info .wordsBtn.on{opacity:1; color:var(--spike);}
   #chatFeed{flex:1; min-height:60px; overflow:auto; padding:8px 14px; display:flex; flex-direction:column; gap:6px;}
   #chatFeed .feedEmpty{margin:auto 0 0; font-size:11.5px; color:var(--muted); text-align:center; padding:10px;}
   #chatFeed .fItem{flex-shrink:0; background:var(--panel2); border:1px solid var(--line); border-left:3px solid var(--c); border-radius:6px; padding:5px 8px; font-size:12.5px;}
@@ -470,6 +529,7 @@
     <div id="tabBar">
       <button class="tabBtn active" data-tab="live">현재방송</button>
       <button class="tabBtn" data-tab="chat">채팅<span class="badge" id="chatBadge"></span></button>
+      <button class="tabBtn" data-tab="words">인기단어</button>
       <button class="tabBtn" data-tab="settings">설정</button>
       <button class="tabBtn" data-tab="log">로그<span class="badge" id="logBadge"></span></button>
       <button id="collapseBtn" title="아래 패널 접기/펴기">▾</button>
@@ -499,6 +559,32 @@
           </select>
           <input type="text" id="termInput" placeholder="찾을 닉네임 또는 단어 (쉼표로 여러 개: 하나라도 나오면 검색)">
           <button class="primary" id="termAddBtn">추가</button>
+        </div>
+      </div>
+
+      <div class="tabPane" id="tabWords">
+        <div class="wTop">
+          <select id="wCh" title="어느 방송의 채팅을 셀지"><option value="">📺 전체 방송 합계</option></select>
+          <div class="wRange">
+            <span id="wRangeLbl">최근 30분</span>
+            <input type="range" id="wRange" min="0" max="11" step="1" value="5" title="얼마 동안의 채팅을 셀지 (끝 = 처음부터)">
+          </div>
+          <label class="wOpt" title="ㅋㅋ ㅎㅎ ㅠㅠ ㄷㄷ 처럼 자음·모음만 있는 말은 빼고 셈"><input type="checkbox" id="wNoJamo" checked> ㅋㅋ·ㅠㅠ 제외</label>
+          <span class="wOpt" title="방송 화면의 ≡ 버튼을 누르면 그 화면 오른쪽 위에 이 모양으로 떠요">화면 위 표시
+            <select id="wOvStyle">
+              <option value="a">A 글자 그림자</option>
+              <option value="b">B 반투명 카드</option>
+              <option value="c">C 그림자 + 막대</option>
+              <option value="d">D 한 줄 띠</option>
+            </select>
+            <select id="wOvN"><option value="3">3위</option><option value="5" selected>5위</option><option value="10">10위</option></select>
+          </span>
+        </div>
+        <div id="wList"><div class="feedEmpty">방송을 띄우면 채팅에서 많이 나온 단어 TOP 10이 여기 나와요. (10초마다 갱신)</div></div>
+        <div id="wDetail"></div>
+        <div class="wFoot">
+          <span class="small" id="wStat"></span>
+          <input type="text" id="wStop" placeholder="세지 않을 단어 (쉼표로 여러 개)" title="여기 적은 단어는 순위에서 빠져요">
         </div>
       </div>
 
@@ -739,6 +825,9 @@ applyTheme(localStorage.getItem('mvm_theme') || 'midnight');
   applyTheme(document.documentElement.dataset.theme);
 })();
 const grid = $('#grid');
+// 방송 화면 오른쪽 위 인기단어 표시 상태 (화면 그릴 때 쓰므로 위쪽에 둠)
+const wOverOn = new Set(JSON.parse(localStorage.getItem('mvm_wover')||'[]'));
+let wOvStyle = localStorage.getItem('mvm_wovstyle') || 'a';
 const logEl = $('#log');
 
 function formatCount(n){
@@ -818,20 +907,42 @@ function webProxy(req, again){
   webChain = job.catch(()=>{});
   return job;
 }
-async function webProxyOnce(req, again){
+async function webProxyOnce(req, tries=0){
   let key = ''; try{ key = localStorage.getItem('mvWebKey') || ''; }catch(e){}
   let r;
   try{
     // text/plain + 사용자 정의 헤더 없음 → 브라우저 사전 확인 요청(OPTIONS)이 안 생겨서 워커 사용량 절반
     r = await fetch(WEB_PROXY_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({...req, key})});
   }catch(e){ return {status:-1, url:req.url, text:'워커 연결 실패 (주소 확인 · 하루 무료 한도 초과일 수도): '+e.message}; }
-  if(r.status === 401 && !again){   // 접속 비밀번호 (워커에 MV_KEY 를 정했을 때만)
-    const k = prompt(key ? '접속 비밀번호가 틀렸어요. 다시 입력하세요' : '접속 비밀번호를 입력하세요');
-    if(k){ try{ localStorage.setItem('mvWebKey', k.trim()); }catch(e){} return webProxyOnce(req, true); }
+  if(r.status === 401 && tries < 3){   // 접속 비밀번호 (워커에 MV_KEY 를 정했을 때만)
+    const k = await askWebKey(key ? '비밀번호가 틀렸어요. 대소문자까지 똑같이 다시 입력하세요' : '접속 비밀번호를 입력하세요');
+    if(k){ try{ localStorage.setItem('mvWebKey', k); }catch(e){} return webProxyOnce(req, tries+1); }
   }
   const st = parseInt(r.headers.get('X-Yt-Status'));
-  if(!st) return {status:-1, url:req.url, text:'워커 응답 오류 HTTP '+r.status+' '+(await r.text()).slice(0,80)};
+  if(!st) return {status:-1, url:req.url, text: r.status===401 ? '비밀번호가 맞지 않아요 (새로고침 후 다시 입력)' : '워커 응답 오류 HTTP '+r.status+' '+(await r.text()).slice(0,80)};
   return {status:st, url:r.headers.get('X-Yt-Url') || req.url, text:await r.text()};
+}
+// 비밀번호 입력 창 — 아이폰이 첫 글자를 자동으로 대문자로 바꾸지 않게 직접 만든 창 사용
+function askWebKey(msg){
+  return new Promise(res=>{
+    const bg = document.createElement('div');
+    bg.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+    bg.innerHTML = `<div style="background:var(--card,#151a22);color:var(--text,#ddd);border:1px solid var(--line,#333);border-radius:12px;padding:16px;width:min(360px,100%);font-size:15px">
+      <div style="margin-bottom:10px">${msg}</div>
+      <input type="password" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"
+        style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line,#444);background:var(--bg,#0b0e13);color:inherit">
+      <label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;opacity:.8"><input type="checkbox"> 글자 보기</label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button type="button" data-a="0">취소</button><button type="button" data-a="1" class="primary">확인</button></div></div>`;
+    document.body.appendChild(bg);
+    const inp = bg.querySelector('input[type=password]');
+    bg.querySelector('input[type=checkbox]').onchange = e=> inp.type = e.target.checked ? 'text' : 'password';
+    const done = ok=>{ const v = inp.value.trim(); bg.remove(); res(ok && v ? v : ''); };
+    bg.querySelector('[data-a="1"]').onclick = ()=> done(true);
+    bg.querySelector('[data-a="0"]').onclick = ()=> done(false);
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') done(true); });
+    setTimeout(()=> inp.focus(), 50);
+  });
 }
 
 function saveTextFile(name, text, mime){
@@ -979,6 +1090,7 @@ const ICON = {
   refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>',
   power:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>',
   play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',
+  words:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h11"/><path d="M4 18h6"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg>',
   pinOn:'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l-1 6 4 4H6l4-4z" fill="currentColor"/><path d="M12 13v8" fill="none"/></svg>',
   sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></svg>',
@@ -1607,6 +1719,7 @@ function infoInnerHTML(ch){
         <div class="videoline">${esc(ch.name)}</div>
       </div>
       <span class="ibtns">
+      <span class="ibtn wordsBtn${wOverOn.has(ch.videoId)?' on':''}" title="${wOverOn.has(ch.videoId)?'화면 위 인기단어 끄기':'화면 오른쪽 위에 인기단어 보기'}">${ICON.words}</span>
       <span class="ibtn pinBtn${ch.pinned?' on':''}" title="${ch.pinned?'고정 풀기':'맨 앞에 고정'}">${ch.pinned?ICON.pinOn:ICON.pin}</span>
       <span class="ibtn refreshOneBtn" title="이 화면만 새로고침 (영상 + 채팅 다시 연결)">${ICON.refresh}</span>
       <span class="ibtn chatOnlyBtn${ch.chatOnly?' on':''}" title="${ch.chatOnly?'채팅만 보기 끄기':'채팅만 보기 (영상 흐리게)'}">${ICON.chat}</span>
@@ -1634,6 +1747,7 @@ function bindInfoListeners(info, ch){
   info.querySelector('.chatOnlyBtn').addEventListener('click', ()=> toggleChatOnly(ch));
   info.querySelector('.refreshOneBtn').addEventListener('click', ()=> refreshOne(ch));
   info.querySelector('.peekBtn').addEventListener('click', ()=>{ ch.peekOff = !ch.peekOff; updateChatPeeks(); updateInfoPanels(); });
+  info.querySelector('.wordsBtn').addEventListener('click', ()=> toggleWordOver(ch));
   info.querySelector('.pinBtn').addEventListener('click', ()=>{ ch.pinned = !ch.pinned; relayout(); });
   info.querySelector('.soundBtn').addEventListener('click', ()=>{ if(muteAll){ muteAll = false; $('#unmuteAllBtn').style.display = 'none'; } soundId = (soundId===ch.id) ? null : ch.id; applyAudio(); updateInfoPanels(); });
   info.querySelector('.pulse').addEventListener('click', (e)=>{
@@ -1729,6 +1843,7 @@ function renderGrid(){
     tile.innerHTML = `
       <div class="vwrap" style="width:100%;height:100%;">${videoAreaHTML(ch)}</div>
       <div class="chatPeek${(chatPeekOn && !ch.peekOff)?' on':''}">${chatPeekHTML(ch)}</div>
+      <div class="wOver ${wOvStyle}${wOverOn.has(ch.videoId)?' on':''}">${wOverHTML(ch)}</div>
       <button class="shrinkBtn" title="축소">${ICON.shrink}</button>
       <a class="ytlink" href="https://www.youtube.com/watch?v=${ch.videoId}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="유튜브 앱/사이트에서 열기">▶</a>
     `;
@@ -1875,8 +1990,10 @@ async function pollChat(ch){
       const r = it && (it.liveChatTextMessageRenderer || it.liveChatPaidMessageRenderer || it.liveChatPaidStickerRenderer || it.liveChatMembershipItemRenderer);
       if(!r) return;
       count++;
-      msgs.push({a: textOf(r.authorName), m: msgText(r.message || r.headerSubtext)});
+      msgs.push({a: textOf(r.authorName), m: msgText(r.message || r.headerSubtext),
+                 t: Math.round(Number(r.timestampUsec||0)/1000) || Date.now(), id: r.id});
     });
+    wordAdd(ch, msgs);   // 인기단어 집계
     const firstFetch = !ch.lastTs;   // 처음 받은 묶음은 지난 채팅이라 알림은 건너뜀
     if(!firstFetch) checkAlerts(ch, msgs);
     ch.recentChat = (ch.recentChat||[]).concat(msgs).slice(-40);
@@ -1909,6 +2026,191 @@ async function pollChat(ch){
   }
   finally{ ch._polling = false; }
 }
+
+// ---- 인기단어 TOP 10: 방송별로 1분 단위로 단어 수를 모아두고, 고른 시간만큼 합쳐서 순위 ----
+const wordStore = {};          // videoId → {name, start, mins: Map(분 → {n:메시지수, w:Map(단어→수)}), msgs:[], ids:Set}
+const W_KEEP_MIN = 12*60;      // 12시간 지난 건 버림 (메모리)
+const W_RANGES = [1,3,5,10,15,30,60,120,180,360,720,'all'];
+const W_STOP = new Set(('그냥 진짜 너무 이거 저거 그거 근데 그리고 이제 지금 아니 아니고 그래서 다들 우리 저는 나는 제가 내가 '+
+  '이런 저런 그런 하는 하고 해서 있는 없는 같은 같이 많이 정말 완전 약간 조금 혹시 그럼 그게 이게 저게 뭐야 '+
+  '안 더 좀 잘 또 다 그 이 저 나 너 걍 뭐 아 오 네 예 응 음 어 왜 와 것 수 등').split(' '));
+const W_JOSA = ['에서','으로','에게','한테','까지','부터','은','는','을','를'];
+let wPrevRank = {}, wPrevKey = '', wPrevAt = 0, wSel = '';
+let wUserStop = new Set((localStorage.getItem('mvm_wstop')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
+
+function wTokens(text){
+  const out = new Set();
+  String(text||'').toLowerCase().replace(/:[^:\s]+:/g,' ').replace(/https?:\S+/g,' ')
+    .split(/[\s.,!?~…"'“”‘’()\[\]{}<>\/\\|@#$%^&*+=;:\-_`·ㆍ。、！？]+/).forEach(w=>{
+      if(!w) return;
+      w = w.replace(/(.)\1{2,}/g, '$1$1');               // ㅋㅋㅋㅋ→ㅋㅋ, 와아아아→와아아 정도로 묶기
+      if(w.length >= 3) for(const j of W_JOSA){ if(w.endsWith(j) && w.length - j.length >= 2){ w = w.slice(0, -j.length); break; } }
+      if(w.length < 2 && !/^[가-힣0-9]$/.test(w)) return;  // 한 글자는 한글·숫자만 (투표 1, 2 등)
+      if(w.length > 20) return;
+      out.add(w);
+    });
+  return out;
+}
+function wordAdd(ch, msgs){
+  if(!msgs.length) return;
+  const vid = ch.videoId;
+  const st = wordStore[vid] || (wordStore[vid] = {name:'', start:Date.now(), mins:new Map(), msgs:[], ids:new Set()});
+  st.name = ch.channelName || ch.name || vid;
+  msgs.forEach(m=>{
+    if(m.id){ if(st.ids.has(m.id)) return; st.ids.add(m.id); }      // 다시 연결할 때 겹쳐 온 채팅은 한 번만
+    const k = Math.floor(m.t/60000);
+    let b = st.mins.get(k); if(!b){ b = {n:0, w:new Map()}; st.mins.set(k, b); }
+    b.n++;
+    wTokens(m.m).forEach(w=> b.w.set(w, (b.w.get(w)||0) + 1));     // 한 메시지에서 같은 단어는 1번만
+    st.msgs.push({t:m.t, a:m.a, m:m.m});
+    if(m.t < st.start) st.start = m.t;
+  });
+  if(st.msgs.length > 4000) st.msgs.splice(0, st.msgs.length - 3000);
+  if(st.ids.size > 6000) st.ids = new Set([...st.ids].slice(-3000));
+  const old = Math.floor(Date.now()/60000) - W_KEEP_MIN;
+  for(const k of st.mins.keys()){ if(k < old) st.mins.delete(k); else break; }
+  wordsDirty();
+}
+function wRangeMin(){ return W_RANGES[parseInt($('#wRange').value)] ?? 30; }
+function wRangeLabel(){
+  const r = wRangeMin();
+  if(r === 'all'){
+    const sts = wStores(); const st0 = sts.length ? Math.min(...sts.map(s=>s.start)) : Date.now();
+    return `처음부터 (${new Date(st0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}~)`;
+  }
+  return r < 60 ? `최근 ${r}분` : `최근 ${r/60}시간`;
+}
+function wStores(){ const v = $('#wCh').value; return v ? [wordStore[v]].filter(Boolean) : Object.values(wordStore); }
+function wSkip(w){ return W_STOP.has(w) || wUserStop.has(w) || ($('#wNoJamo').checked && /^[ㄱ-ㅎㅏ-ㅣ]+$/.test(w)); }
+function wCompute(stores, limit=10){
+  const r = wRangeMin(), from = r === 'all' ? 0 : Math.floor(Date.now()/60000) - r + 1;
+  const tot = new Map(); let n = 0;
+  (stores || wStores()).forEach(st=>{ for(const [k,b] of st.mins){ if(k < from) continue; n += b.n; b.w.forEach((c,w)=>{ if(!wSkip(w)) tot.set(w, (tot.get(w)||0) + c); }); } });
+  return {top: [...tot.entries()].sort((a,b)=> b[1]-a[1]).slice(0, limit), n};
+}
+let wTimer = null;
+function wordsDirty(){ if(!wTimer) wTimer = setTimeout(()=>{ wTimer = null; renderWords(); updateWordOverlays(); }, 800); }
+function renderWords(){
+  if(!$('#tabWords').classList.contains('active')) return;
+  // 방송 목록 고르기 (끝난 방송도 새로고침 전까지 남음)
+  const sel = $('#wCh'), cur = sel.value;
+  const opts = Object.entries(wordStore).map(([v,st])=> `<option value="${v}">${esc(st.name)}${channels.some(c=>c.videoId===v)?'':' (종료)'}</option>`).join('');
+  if(sel.dataset.o !== opts){ sel.innerHTML = '<option value="">📺 전체 방송 합계</option>' + opts; sel.dataset.o = opts; sel.value = wordStore[cur] ? cur : ''; }
+  $('#wRangeLbl').textContent = wRangeLabel();
+  const {top, n} = wCompute();
+  // 1분 전 순위와 비교해서 ▲▼ 표시
+  const key = sel.value + '|' + $('#wRange').value + '|' + $('#wNoJamo').checked;
+  if(key !== wPrevKey){ wPrevKey = key; wPrevRank = {}; wPrevAt = 0; }
+  const prev = wPrevRank;
+  if(Date.now() - wPrevAt > 60000){ wPrevRank = Object.fromEntries(top.map(([w],i)=>[w,i])); wPrevAt = Date.now(); }
+  const box = $('#wList');
+  if(!top.length){ box.innerHTML = `<div class="feedEmpty">${Object.keys(wordStore).length ? '이 시간 동안 센 단어가 없어요.' : '방송을 띄우면 채팅에서 많이 나온 단어 TOP 10이 여기 나와요. (10초마다 갱신)'}</div>`; }
+  else{
+    const max = top[0][1];
+    box.innerHTML = top.map(([w,c],i)=>{
+      let d = '', dc = 'same';
+      if(Object.keys(prev).length){ if(!(w in prev)){ d = 'NEW'; dc = 'new'; } else if(prev[w] > i){ d = '▲'+(prev[w]-i); dc = 'up'; } else if(prev[w] < i){ d = '▼'+(i-prev[w]); dc = 'down'; } else d = '–'; }
+      return `<div class="wRow${w===wSel?' sel':''}" data-w="${esc(w)}" title="눌러서 이 단어가 나온 채팅 보기">
+        <span class="wRank">${i+1}</span><span class="wWord">${esc(w)}</span>
+        <span class="wBar"><i style="width:${Math.max(4, Math.round(c/max*100))}%"></i></span>
+        <span class="wCnt">${c.toLocaleString()}회</span><span class="wDelta ${dc}">${d}</span></div>`;
+    }).join('');
+  }
+  $('#wStat').textContent = `채팅 ${n.toLocaleString()}개에서 셈 · ${sel.value ? '이 방송' : '방송 '+Object.keys(wordStore).length+'개 합계'}`;
+  if(wSel) renderWordDetail();
+}
+function renderWordDetail(){
+  const w = wSel, d = $('#wDetail');
+  if(!w){ d.classList.remove('on'); d.innerHTML = ''; return; }
+  const r = wRangeMin(), from = r === 'all' ? 0 : Date.now() - r*60000;
+  const v = $('#wCh').value, list = [];
+  Object.entries(wordStore).forEach(([vid,st])=>{ if(v && vid !== v) return;
+    st.msgs.forEach(m=>{ if(m.t >= from && wTokens(m.m).has(w)) list.push({...m, c:st.name}); }); });
+  list.sort((a,b)=> b.t - a.t);
+  const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+  const hm = t=> new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  d.innerHTML = `<div class="wdHead"><b>"${esc(w)}"</b><span class="small">최근 채팅 ${Math.min(list.length,30)}개 / ${list.length}개</span>
+      <button class="ghost" id="wAddTerm" style="padding:3px 8px;font-size:11px">🔎 검색어로 추가</button>
+      <button class="ghost" id="wAddStop" style="padding:3px 8px;font-size:11px">🚫 순위에서 빼기</button>
+      <button class="ghost" id="wClose" style="padding:3px 8px;font-size:11px;margin-left:auto">닫기</button></div>` +
+    list.slice(0,30).map(m=> `<div class="wdMsg"><span class="t">${hm(m.t)}</span>${v?'':`<span class="c">[${esc(m.c)}]</span>`}<b>${esc(m.a)}</b> ${esc(m.m).replace(re, x=>`<mark>${x}</mark>`)}</div>`).join('');
+  d.classList.add('on');
+  $('#wClose').onclick = ()=>{ wSel = ''; renderWords(); renderWordDetail(); };
+  $('#wAddTerm').onclick = ()=>{
+    if(!chatTerms.some(x=> x.t.toLowerCase()===w && x.type==='msg')){ chatTerms.push({t:w, type:'msg', alarm:true}); saveChatTerms(); }
+    log(`"${w}" 를 채팅 검색어에 추가했어요`);
+  };
+  $('#wAddStop').onclick = ()=>{
+    wUserStop.add(w); $('#wStop').value = [...wUserStop].join(', '); localStorage.setItem('mvm_wstop', [...wUserStop].join(','));
+    wSel = ''; renderWordDetail(); renderWords();
+  };
+}
+// ---- 방송 화면 오른쪽 위 인기단어 (≡ 버튼으로 켜고 끔, 제목 누르면 아래 탭으로) ----
+const wOvPrev = {};   // videoId → {at, rank}
+function wOverHTML(ch){
+  if(!wOverOn.has(ch.videoId)) return '';
+  const n = parseInt($('#wOvN')?.value || localStorage.getItem('mvm_wovn') || 5);
+  const st = wordStore[ch.videoId];
+  const {top} = st ? wCompute([st], n) : {top:[]};
+  const lbl = wRangeLabel().replace(/^최근 /,'').replace(/ \(.*\)$/,'');
+  const head = wOvStyle === 'b' ? `<div class="h" title="눌러서 아래 인기단어 탭으로">🔥 인기단어 <span>${lbl}</span></div>`
+                                : `<div class="h" title="눌러서 아래 인기단어 탭으로">🔥 인기단어 · ${lbl}</div>`;
+  if(!top.length) return head + `<div class="wr" style="color:#aab3bd;font-size:11px">채팅 모으는 중…</div>`;
+  const p = wOvPrev[ch.videoId];
+  if(!p || Date.now() - p.at > 60000) wOvPrev[ch.videoId] = {at:Date.now(), rank:Object.fromEntries(top.map(([w],i)=>[w,i])), prev:p?.rank||null};
+  const prev = wOvPrev[ch.videoId].prev;
+  const max = top[0][1];
+  const delta = (w,i)=>{ if(!prev) return ''; if(!(w in prev)) return '<span class="nw">NEW</span>';
+    return prev[w] > i ? `<span class="up">▲${prev[w]-i}</span>` : prev[w] < i ? `<span class="dn">▼${i-prev[w]}</span>` : ''; };
+  if(wOvStyle === 'd') return head + top.map(([w,c],i)=> `<span class="r">${i+1}</span><span class="w">${esc(w)}</span><span class="c">${c}</span>${delta(w,i)}`).join('<span class="sep">·</span>');
+  return head + top.map(([w,c],i)=>{
+    const pct = Math.max(8, Math.round(c/max*100));
+    if(wOvStyle === 'b') return `<div class="wr"><span class="r">${i+1}</span><span class="w"><i style="width:${pct}%"></i>${esc(w)}</span><span class="c">${c}</span></div>`;
+    return `<div class="wr"><span class="r">${i+1}</span><span class="w">${esc(w)}</span><span class="c">${c}</span>${delta(w,i)}${wOvStyle === 'c' ? `<i style="width:${pct}%"></i>` : ''}</div>`;
+  }).join('');
+}
+function updateWordOverlays(){
+  channels.forEach(ch=>{
+    const el = grid.querySelector(`.tile[data-id="${ch.id}"] .wOver`); if(!el) return;
+    const on = wOverOn.has(ch.videoId);
+    el.className = 'wOver ' + wOvStyle + (on ? ' on' : '');
+    el.innerHTML = on ? wOverHTML(ch) : '';
+  });
+}
+function toggleWordOver(ch){
+  if(wOverOn.has(ch.videoId)) wOverOn.delete(ch.videoId); else wOverOn.add(ch.videoId);
+  localStorage.setItem('mvm_wover', JSON.stringify([...wOverOn]));
+  updateWordOverlays(); updateInfoPanels();
+}
+grid.addEventListener('click', e=>{   // 화면 위 인기단어 제목 → 아래 탭을 그 방송으로
+  const h = e.target.closest('.wOver .h'); if(!h) return;
+  e.stopPropagation();
+  const ch = channels.find(c=> c.id == h.closest('.tile').dataset.id); if(ch) openWordsFor(ch);
+}, true);
+$('#wOvStyle').value = wOvStyle;
+$('#wOvStyle').addEventListener('change', ()=>{ wOvStyle = $('#wOvStyle').value; localStorage.setItem('mvm_wovstyle', wOvStyle); updateWordOverlays(); });
+if(localStorage.getItem('mvm_wovn')) $('#wOvN').value = localStorage.getItem('mvm_wovn');
+$('#wOvN').addEventListener('change', ()=>{ localStorage.setItem('mvm_wovn', $('#wOvN').value); updateWordOverlays(); });
+
+// 방송 화면 오른쪽 위 제목 → 인기단어 탭을 그 방송으로 열기
+function openWordsFor(ch){
+  if(!wordStore[ch.videoId]) wordStore[ch.videoId] = {name: ch.channelName||ch.name||ch.videoId, start:Date.now(), mins:new Map(), msgs:[], ids:new Set()};
+  document.querySelector('.tabBtn[data-tab=words]').click();
+  wSel = ''; renderWordDetail();
+  renderWords(); $('#wCh').value = ch.videoId; renderWords();
+}
+$('#wList').addEventListener('click', e=>{ const row = e.target.closest('.wRow'); if(!row) return; wSel = row.dataset.w === wSel ? '' : row.dataset.w; renderWords(); renderWordDetail(); });
+['#wCh','#wNoJamo'].forEach(q=> $(q).addEventListener('change', ()=>{ wSel=''; renderWordDetail(); renderWords(); updateWordOverlays(); localStorage.setItem('mvm_wjamo', $('#wNoJamo').checked?'1':'0'); }));
+$('#wRange').addEventListener('input', ()=>{ localStorage.setItem('mvm_wrange', $('#wRange').value); renderWords(); updateWordOverlays(); });
+$('#wStop').value = [...wUserStop].join(', ');
+$('#wStop').addEventListener('change', ()=>{
+  wUserStop = new Set($('#wStop').value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
+  localStorage.setItem('mvm_wstop', [...wUserStop].join(',')); renderWords(); updateWordOverlays();
+});
+if(localStorage.getItem('mvm_wrange') !== null) $('#wRange').value = localStorage.getItem('mvm_wrange');
+if(localStorage.getItem('mvm_wjamo') === '0') $('#wNoJamo').checked = false;
+document.querySelector('.tabBtn[data-tab=words]').addEventListener('click', ()=> setTimeout(renderWords, 0));
+setInterval(()=>{ renderWords(); updateWordOverlays(); }, 10000);   // 시간이 지나면서 창에서 빠지는 채팅 반영
 
 function tick(){
   if(webCoolUntil > Date.now()) return;   // 유튜브가 잠시 막은 동안은 쉼 (웹 버전만)
